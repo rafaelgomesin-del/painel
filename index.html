@@ -194,10 +194,13 @@ el.innerHTML=evts.map((e,i)=>`<li class="${i===prox?'agora':''}"><span class="ho
 function desenharPrazos(ps,erro){const el=$('#prazos');if(erro){el.innerHTML=`<li class="vazio erro">${esc(erro)}</li>`;return}
 if(!ps.length){el.innerHTML='<li class="vazio">Nenhum prazo no arquivo do dia. Eles aparecem aqui quando a conferência do DJEN grava a lista.</li>';return}
 el.innerHTML=ps.slice().sort((a,b)=>a.data<b.data?-1:1).map(p=>{const q=quando(p.data);return`<li class="prazo ${q.cls}"><span class="t"></span><div><b>${esc(p.titulo)}</b><br><span class="muted">${esc(p.cliente)}</span></div><span class="quando">${esc(q.txt)}</span></li>`}).join('')}
+function desenharPrazosPdf(fs,dia,ehHoje){const el=$('#prazos');
+const aviso=ehHoje?'':`<li class="vazio">A conferência do DJEN de hoje ainda não foi gravada. Abaixo, as listas de ${esc(dia)}.</li>`;
+el.innerHTML=aviso+(fs.length?fs.map(f=>`<li class="prazo"><span class="t"></span><div>${link(f.webViewLink,`<b>${esc(f.name.replace(/\.pdf$/i,''))}</b>`)}</div><span class="quando">PDF</span></li>`).join(''):'<li class="vazio">Nenhuma lista de prazos nessa pasta.</li>')}
 function desenharDiario(fs){$('#diario').innerHTML=fs.length?fs.map(f=>link(f.link,esc(f.nome))).join('<br>'):'<p class="vazio">O diário de hoje ainda não foi gravado.</p>'}
 function desenharClientes(){const q=$('#busca').value.trim().toLowerCase();const vis=clientes.filter(c=>(c.nome+' '+(c.assunto||'')).toLowerCase().includes(q));
 $('#contagem').textContent=q?`${vis.length} de ${clientes.length} pastas`:`${clientes.length} pastas`;
-$('#lista').innerHTML=vis.length?vis.map(c=>`<li>${link(c.link,`<i style="background:${TARJAS[c.esc%TARJAS.length]}"></i><span>${esc(c.nome)}<small>${esc(c.assunto||c.escritorio)}</small></span><em>${esc(c.escritorio)}</em>`)}</li>`).join(''):'<li class="vazio">Nenhuma pasta com esse nome.</li>'}
+$('#lista').innerHTML=vis.length?vis.map(c=>`<li>${link(c.link,`<i style="background:${TARJAS[c.esc%TARJAS.length]}"></i><span>${esc(c.nome)}${c.assunto?`<small>${esc(c.assunto)}</small>`:''}</span><em>${esc(c.escritorio)}</em>`)}</li>`).join(''):'<li class="vazio">Nenhuma pasta com esse nome.</li>'}
 function desenharGuias(gs){$('#guias').innerHTML=gs.length?gs.map(g=>`<li>${link(g.link,`${esc(g.nome)}<small>${esc(g.nota||'Abre no Drive')}</small>`)}</li>`).join(''):'<li class="vazio">Nenhum guia na pasta ainda.</li>'}
 function abrirPainel(u){$('#entrada').hidden=true;$('#app').hidden=false;$('#nome').textContent=u.nome;$('#hoje').textContent=`${cap(DIAS[hoje.getDay()])}, ${hoje.getDate()} de ${MESES[hoje.getMonth()]}`;
 $('#seia').hidden=!u.dr;$('#linkSeia').href=CONFIG.painelDr;$('#previa').hidden=!PREVIA;window.scrollTo(0,0)}
@@ -212,7 +215,9 @@ clientes=ex.map((c,i)=>({nome:c[0],assunto:c[1],escritorio:i%3===2?'Escritório 
 desenharGuias([{nome:'Baixar os autos no PJe'},{nome:'Exportar o processo no SEEU',nota:'Só das 20h às 24h'},{nome:'Conferir publicações no DJEN'},{nome:'Protocolar petição no PJe'},{nome:'Pedir minuta ao SEIA'},{nome:'Guardar documento na pasta do cliente'}])}
 
 /* site no ar: login Google e leitura do Drive e da Agenda, só no navegador de quem entrou */
-const ESCOPOS='openid email profile https://www.googleapis.com/auth/drive.readonly https://www.googleapis.com/auth/calendar.readonly';
+/* Escopo mais estreito que serve: só nomes e links do Drive (não lê o conteúdo dos arquivos) e só os eventos da Agenda. */
+const E_DRIVE='https://www.googleapis.com/auth/drive.metadata.readonly',E_AGENDA='https://www.googleapis.com/auth/calendar.events.readonly';
+const ESCOPOS=`openid email profile ${E_DRIVE} ${E_AGENDA}`;
 async function api(url){const r=await fetch(url,{headers:{Authorization:`Bearer ${token}`}});if(!r.ok)throw new Error(`erro ${r.status}`);return r.json()}
 const D='https://www.googleapis.com/drive/v3/files';
 const lista=(q,ordem='name',n=200)=>api(`${D}?q=${encodeURIComponent(q+' and trashed=false')}&orderBy=${encodeURIComponent(ordem)}&pageSize=${n}&fields=files(id,name,mimeType,modifiedTime,webViewLink)&supportsAllDrives=true&includeItemsFromAllDrives=true`).then(j=>j.files||[]);
@@ -224,18 +229,25 @@ const ini=new Date(hoje),fim=new Date(hoje);fim.setDate(fim.getDate()+1);
 api(`https://www.googleapis.com/calendar/v3/calendars/primary/events?singleEvents=true&orderBy=startTime&timeMin=${ini.toISOString()}&timeMax=${fim.toISOString()}`)
  .then(j=>desenharAgenda((j.items||[]).map(e=>({hora:e.start.dateTime?new Date(e.start.dateTime).toTimeString().slice(0,5):'Dia',titulo:e.summary||'(sem título)',onde:e.location||''}))))
  .catch(e=>desenharAgenda([],`A agenda não carregou (${e.message}). Saia e entre de novo.`));
-if(CONFIG.pastas.diario){lista(`'${CONFIG.pastas.diario}' in parents and ${PASTA}`,'name desc',1).then(async m=>{if(!m.length)return desenharDiario([]);const fs=await lista(`'${m[0].id}' in parents`,'modifiedTime desc',40);
- desenharDiario(fs.filter(f=>f.mimeType==='application/vnd.google-apps.document').slice(0,3).map(f=>({nome:f.name,link:f.webViewLink})));
- const pj=fs.find(f=>f.name===`prazos_${iso(hoje)}.json`)||fs.find(f=>/^prazos.*\.json$/.test(f.name));
- if(!pj)return desenharPrazos([]);const r=await fetch(`${D}/${pj.id}?alt=media`,{headers:{Authorization:`Bearer ${token}`}});desenharPrazos(r.ok?await r.json():[])})
+if(CONFIG.pastas.diario){(async()=>{
+ /* Diário: pasta do mês (ex.: "2026-12 DEZEMBRO") > pasta do dia (ex.: "09.12.2026") > PDFs da conferência do DJEN */
+ const m=await lista(`'${CONFIG.pastas.diario}' in parents and ${PASTA}`,'name desc',1);if(!m.length){desenharDiario([]);return desenharPrazos([])}
+ const chave=n=>{const x=/^(\d{2})\.(\d{2})\.(\d{4})$/.exec(n.trim());return x?x[3]+x[2]+x[1]:''};
+ const dias=(await lista(`'${m[0].id}' in parents and ${PASTA}`,'name desc',60)).filter(f=>chave(f.name)).sort((a,b)=>chave(b.name).localeCompare(chave(a.name)));
+ if(!dias.length){desenharDiario([]);return desenharPrazos([])}
+ const dia=dias[0],ehHoje=chave(dia.name)===iso(hoje).replace(/-/g,''),fs=await lista(`'${dia.id}' in parents`,'name',100);
+ desenharDiario(fs.filter(f=>!/^prazos/i.test(f.name)).map(f=>({nome:f.name.replace(/\.pdf$/i,''),link:f.webViewLink})));
+ desenharPrazosPdf(fs.filter(f=>/^prazos/i.test(f.name)),dia.name,ehHoje)})()
  .catch(e=>{desenharDiario([]);desenharPrazos([],`Os prazos não carregaram (${e.message}).`)})}
-const grupos=await Promise.all(CONFIG.pastas.clientes.map(async(id,i)=>{try{const p=await api(`${D}/${id}?fields=name&supportsAllDrives=true`);const fs=await lista(`'${id}' in parents and ${PASTA}`);return fs.map(f=>({nome:f.name,escritorio:p.name,esc:i,link:f.webViewLink}))}catch(e){return[]}}));
+const grupos=await Promise.all(CONFIG.pastas.clientes.map(async(id,i)=>{try{const p=await api(`${D}/${id}?fields=name&supportsAllDrives=true`);const fs=await lista(`'${id}' in parents and ${PASTA}`);return fs.map(f=>({nome:f.name,escritorio:p.name.replace(/^clientes\s*-\s*/i,''),esc:i,link:f.webViewLink}))}catch(e){return[]}}));
 clientes=grupos.flat().sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));desenharClientes();
 if(CONFIG.pastas.guias)lista(`'${CONFIG.pastas.guias}' in parents`).then(fs=>desenharGuias(fs.map(f=>({nome:f.name,link:f.webViewLink})))).catch(()=>desenharGuias([]))}
 let cliente=null;
 function gis(){return new Promise((ok,falha)=>{if(window.google?.accounts)return ok();const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=ok;s.onerror=()=>falha(new Error('O login do Google não carregou.'));document.head.appendChild(s)})}
 async function entrar(){if(PREVIA)return previa();try{await gis();
-cliente=cliente||google.accounts.oauth2.initTokenClient({client_id:CONFIG.clientId,scope:ESCOPOS,callback:r=>{if(r.error){$('#notaEntrada').textContent='O Google não liberou a entrada. Confira se o seu e-mail está na lista do escritório.';return}token=r.access_token;carregar().catch(e=>avisar(`Não consegui abrir o painel (${e.message}).`))}});
+cliente=cliente||google.accounts.oauth2.initTokenClient({client_id:CONFIG.clientId,scope:ESCOPOS,callback:r=>{if(r.error){$('#notaEntrada').textContent='O Google não liberou a entrada. Confira se o seu e-mail está na lista do escritório.';return}
+if(!google.accounts.oauth2.hasGrantedAllScopes(r,E_DRIVE,E_AGENDA)){$('#notaEntrada').textContent='Na tela do Google, marque as duas caixas (Drive e Agenda) e entre de novo.';google.accounts.oauth2.revoke(r.access_token,()=>{});return}
+token=r.access_token;carregar().catch(e=>avisar(`Não consegui abrir o painel (${e.message}).`))}});
 cliente.requestAccessToken()}catch(e){$('#notaEntrada').textContent=e.message}}
 
 $('#entrar').onclick=entrar;
