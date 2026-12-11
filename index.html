@@ -140,7 +140,7 @@ h2{font-size:22px;margin:0 0 12px}
 <script>
 {
 /* Configuração do site no ar. Sem clientId, a página roda em prévia, com dados de exemplo. */
-const CONFIG={clientId:'896594971326-e3pbnlljrk15gke1ln4fnn04taa917v9.apps.googleusercontent.com',pastas:{diario:'1k0vmO8G7yWce_KKZnaFByWb3aVo0XC4e',clientes:['1PhnSU9fasHJgpT2ZlYwF3ezLlq-8BhiS','1u2fsr0E7yUK2iMZmOKX6u9YLngwFP79s'],guias:'1Zznx0WHDJ1y9EePBO7RDRMKM7WZn9cUx'}};
+const CONFIG={clientId:'896594971326-e3pbnlljrk15gke1ln4fnn04taa917v9.apps.googleusercontent.com',pastas:{diario:'1k0vmO8G7yWce_KKZnaFByWb3aVo0XC4e',prazosDras:'1zfvWiiOxhbUrgHruk1TDetE16lmdKhgM',clientes:['1PhnSU9fasHJgpT2ZlYwF3ezLlq-8BhiS','1u2fsr0E7yUK2iMZmOKX6u9YLngwFP79s'],guias:'1Zznx0WHDJ1y9EePBO7RDRMKM7WZn9cUx'}};
 const PREVIA=!CONFIG.clientId;
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -185,7 +185,7 @@ el.innerHTML=ps.slice().sort((a,b)=>a.data<b.data?-1:1).map(p=>{const q=quando(p
 function desenharPrazosPdf(fs,dia,ehHoje){const el=$('#prazos');
 const aviso=ehHoje?'':`<li class="vazio">A conferência do DJEN de hoje ainda não foi gravada. Abaixo, as listas de ${esc(dia)}.</li>`;
 el.innerHTML=aviso+(fs.length?fs.map(f=>`<li class="prazo"><span class="t"></span><div>${link(f.webViewLink,`<b>${esc(f.name.replace(/\.pdf$/i,''))}</b>`)}</div><span class="quando">PDF</span></li>`).join(''):'<li class="vazio erro">A pasta do dia não tem lista de prazos. Confira o DJEN.</li>')}
-function desenharDiario(fs){$('#diario').innerHTML=fs.length?fs.map(f=>link(f.link,esc(f.nome))).join('<br>'):'<p class="vazio">O diário não apareceu aqui. Confira a pasta do diário no Drive.</p>'}
+function desenharDiario(fs,msg){$('#diario').innerHTML=fs.length?fs.map(f=>link(f.link,esc(f.nome))).join('<br>'):`<p class="vazio">${esc(msg||'O diário não apareceu aqui. Confira a pasta do diário no Drive.')}</p>`}
 function desenharClientes(){const q=$('#busca').value.trim().toLowerCase();const vis=clientes.filter(c=>(c.nome+' '+(c.assunto||'')).toLowerCase().includes(q));
 $('#contagem').textContent=q?`${vis.length} de ${clientes.length} pastas`:`${clientes.length} pastas`;
 $('#lista').innerHTML=vis.length?vis.map(c=>`<li>${link(c.link,`<i style="background:${TARJAS[c.esc%TARJAS.length]}"></i><span>${esc(c.nome)}<small>${esc(c.assunto?`${c.assunto} · ${c.escritorio}`:c.escritorio)}</small></span>`)}</li>`).join(''):'<li class="vazio">Nenhuma pasta com esse nome.</li>'}
@@ -217,13 +217,18 @@ api(`https://www.googleapis.com/calendar/v3/calendars/primary/events?singleEvent
  .then(j=>desenharAgenda((j.items||[]).map(e=>({hora:e.start.dateTime?new Date(e.start.dateTime).toTimeString().slice(0,5):'Dia',titulo:e.summary||'(sem título)',onde:e.location||''}))))
  .catch(e=>desenharAgenda([],`A agenda não carregou (${e.message}). Saia e entre de novo.`));
 if(CONFIG.pastas.diario){(async()=>{
- /* Diário: pasta do mês (ex.: "2026-12 DEZEMBRO") > pasta do dia (ex.: "09.12.2026") > PDFs da conferência do DJEN */
- const meses=(await listaTudo(`'${CONFIG.pastas.diario}' in parents and ${PASTA}`)).filter(f=>/^\d{4}-\d{2}\b/.test(f.name.trim())).sort((a,b)=>b.name.trim().localeCompare(a.name.trim()));
+ /* Diário: pasta do mês (ex.: "2026-12 DEZEMBRO") > pasta do dia (ex.: "09.12.2026") > PDFs da conferência do DJEN.
+    Quem não vê a pasta do diário (as Dras.) lê a pasta só com os prazos delas, na mesma estrutura. */
  const chave=n=>{const x=/^(\d{2})\.(\d{2})\.(\d{4})$/.exec(n.trim());return x?x[3]+x[2]+x[1]:''};
- let dias=[];for(const m of meses.slice(0,2)){dias=(await listaTudo(`'${m.id}' in parents and ${PASTA}`)).filter(f=>chave(f.name)).sort((a,b)=>chave(b.name).localeCompare(chave(a.name)));if(dias.length)break}
- if(!dias.length){desenharDiario([]);return desenharPrazos([])}
- const dia=dias[0],ehHoje=chave(dia.name)===iso(hoje).replace(/-/g,''),fs=await listaTudo(`'${dia.id}' in parents`);
- desenharDiario(fs.filter(f=>!/^prazos/i.test(f.name)).map(f=>({nome:f.name.replace(/\.pdf$/i,''),link:f.webViewLink})));
+ async function ultimoDia(raiz){const meses=(await listaTudo(`'${raiz}' in parents and ${PASTA}`)).filter(f=>/^\d{4}-\d{2}\b/.test(f.name.trim())).sort((a,b)=>b.name.trim().localeCompare(a.name.trim()));
+  if(!meses.length)return null;let dias=[];for(const m of meses.slice(0,2)){dias=(await listaTudo(`'${m.id}' in parents and ${PASTA}`)).filter(f=>chave(f.name)).sort((a,b)=>chave(b.name).localeCompare(chave(a.name)));if(dias.length)break}
+  return dias.length?dias[0]:false}
+ let dia=await ultimoDia(CONFIG.pastas.diario).catch(()=>null),soPrazos=false;
+ if(dia===null&&CONFIG.pastas.prazosDras){dia=await ultimoDia(CONFIG.pastas.prazosDras);soPrazos=true}
+ if(!dia){desenharDiario([]);return desenharPrazos([])}
+ const ehHoje=chave(dia.name)===iso(hoje).replace(/-/g,''),fs=await listaTudo(`'${dia.id}' in parents`);
+ if(soPrazos)desenharDiario([],'O diário completo fica com o Dr. Rafael. Aqui aparecem os prazos de vocês.');
+ else desenharDiario(fs.filter(f=>!/^prazos/i.test(f.name)).map(f=>({nome:f.name.replace(/\.pdf$/i,''),link:f.webViewLink})));
  desenharPrazosPdf(fs.filter(f=>/^prazos/i.test(f.name)),dia.name,ehHoje)})()
  .catch(e=>{desenharDiario([]);desenharPrazos([],`Os prazos não carregaram (${e.message}).`)})}
 const grupos=await Promise.all(CONFIG.pastas.clientes.map(async(id,i)=>{let nome='';try{nome=(await api(`${D}/${id}?fields=name&supportsAllDrives=true`)).name.replace(/^clientes\s*-\s*/i,'')}catch(e){}
@@ -241,7 +246,8 @@ cliente.requestAccessToken()}catch(e){$('#notaEntrada').textContent=e.message}}
 
 $('#entrar').onclick=entrar;
 $('#busca').oninput=desenharClientes;
-$('#sair').onclick=()=>{const fim=()=>location.reload();if(token&&window.google?.accounts){google.accounts.oauth2.revoke(token,fim);setTimeout(fim,1500)}else fim()};
+/* Sair descarta o acesso desta página e recarrega, sem revogar a permissão no Google: assim a tela de permissão não volta a cada entrada (achado C2, risco aceito pelo CEO em 11/12, cartão H39). */
+$('#sair').onclick=()=>{token=null;location.reload()};
 $('#atualizar').onclick=()=>{if(PREVIA)return previa();carregar().catch(e=>avisar(`Não consegui atualizar (${e.message}).`))};
 document.addEventListener('click',e=>{const a=e.target.closest('a[data-previa]');if(a){e.preventDefault();avisar('No site no ar, isto abre no Google Drive.')}});
 $('#notaEntrada').textContent=PREVIA?'Prévia: ao entrar, você vê o painel com dados de exemplo, sem cliente real.':'';
