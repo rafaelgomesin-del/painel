@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; connect-src https://www.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Painel do escritório</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: the lawyer's desk for the day, calm and exact
+   IDEA the cover of a criminal case file (capa dos autos), whose coloured tarjas mark what is urgent
+   PICTURE entry: a pile of case files seen from the side, tarjas showing; inside: the day's pauta with big hanging times and prazos wearing tarjas
+   COLOUR white sheet, ink #17191c, slate-blue desk #263a57, tarja red #c8102e, amber #e3a400, blue #1d4ed8
+   TYPE Archivo expanded 800 for titles, Archivo condensed 700 for times, Archivo 400 for text
+   LAYOUT laptop: header, then Hoje (wide) beside Clientes, Como fazer band below; phone: header, Hoje, Clientes, Como fazer */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#17191c,#eceef1);--muted:light-dark(#596069,#a6adb6);--line:light-dark(#e1e4e8,#2c3138);--panel:light-dark(#f4f5f7,#1a1e23);--desk:light-dark(#263a57,#16223a);--sheet:light-dark(#ffffff,#1d2128);--red:light-dark(#c8102e,#ff6276);--redbg:light-dark(#fde8eb,#3d1b22);--amber:light-dark(#e3a400,#ffc94d);--amberbg:light-dark(#fff5d9,#3a3013);--blue:light-dark(#1d4ed8,#8aabff)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--blue)}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.pad{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+h1,h2{font-weight:800;font-stretch:112%;letter-spacing:-.02em;line-height:1.05;margin:0}
+.muted{color:var(--muted)}
+/* entrada */
+#entrada{min-height:100svh;background:var(--desk);display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:center;gap:4vw;padding-block:calc(env(safe-area-inset-top,0px) + 40px) 40px;margin-top:calc(-1*env(safe-area-inset-top,0px))}
+.capa{background:var(--sheet);color:var(--ink);border-radius:3px;padding:40px clamp(24px,4vw,48px) 32px clamp(44px,5vw,64px);position:relative;max-width:620px;box-shadow:0 1px 0 rgba(0,0,0,.25)}
+.capa::before,.capa::after{content:"";position:absolute;left:18px;width:10px;height:10px;border-radius:50%;background:var(--desk)}
+.capa::before{top:58%}.capa::after{top:calc(58% + 64px)}
+.orgao{margin:0 0 14px;color:var(--muted);font-size:15px}
+.capa h1{font-size:clamp(34px,4.6vw,52px)}
+.tarja{background:var(--red);color:#fff;font-weight:700;font-stretch:88%;font-size:17px;padding:10px clamp(44px,5vw,64px);margin:26px calc(-1*clamp(24px,4vw,48px)) 26px calc(-1*clamp(44px,5vw,64px))}
+dl{margin:0 0 26px;display:grid;gap:12px}
+dl div{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:12px;border-top:1px solid var(--line);padding-top:10px}
+dt{font-weight:700}dd{margin:0}
+.entrar{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border-radius:6px;border:0;background:var(--ink);color:var(--bg);font-weight:700;cursor:pointer}
+.entrar:hover{background:var(--blue);color:#fff}
+.nota{font-size:14px;color:var(--muted);margin:14px 0 0}
+.pilha{position:relative;height:min(70svh,560px)}
+.pilha svg{position:absolute;inset:0;width:100%;height:100%}
+/* app */
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:3;background:var(--bg);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:16px;min-height:60px}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:4}
+.marca{display:flex;align-items:center;gap:10px;font-weight:800;font-stretch:118%;font-size:20px;letter-spacing:-.02em}
+.marca i{width:22px;height:12px;background:var(--red);display:block}
+.quem{margin-left:auto;display:flex;align-items:center;gap:14px;font-size:15px}
+.sair{border:1px solid var(--line);background:none;border-radius:6px;min-height:40px;padding:0 14px;cursor:pointer}
+.sair:hover{border-color:var(--ink)}
+.previa{background:var(--amberbg);font-size:14px;padding-block:6px}
+.seia{background:var(--desk);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;padding-block:14px}
+.seia p{margin:0}
+.seia a{color:#fff;font-weight:700;border:1px solid rgba(255,255,255,.55);border-radius:6px;padding:8px 14px;text-decoration:none;white-space:nowrap}
+.seia a:hover{background:#fff;color:var(--desk)}
+.mesa{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);padding-block:28px 12px;max-width:1340px;margin:0 auto}
+.dia h1{font-size:clamp(32px,4vw,46px);margin-bottom:22px}
+h2{font-size:22px;margin:0 0 12px}
+.bloco{margin-bottom:28px}
+.pauta{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:max-content minmax(0,1fr);column-gap:22px}
+.pauta li{display:contents}
+.hora{font-weight:700;font-stretch:72%;font-size:32px;line-height:1;font-variant-numeric:tabular-nums;padding:12px 0;border-top:1px solid var(--line);white-space:nowrap}
+.evt{padding:12px 0;border-top:1px solid var(--line)}
+.evt b{display:block;font-weight:600;font-size:17px;line-height:1.3}
+.evt span{color:var(--muted);font-size:15px}
+.agora .hora{color:var(--blue)}
+.prazos{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.prazo{display:grid;grid-template-columns:10px minmax(0,1fr) auto;align-items:stretch;background:var(--panel);border-radius:4px;overflow:hidden}
+.prazo .t{background:var(--line)}
+.prazo.hoje .t{background:var(--red)}.prazo.logo .t{background:var(--amber)}
+.prazo div{padding:10px 14px}
+.prazo b{font-weight:600}
+.prazo .quando{font-weight:700;font-size:15px;white-space:nowrap;align-self:center;padding-right:14px}
+.prazo.hoje .quando{color:var(--red)}
+.diario a{display:inline-block;font-weight:600;margin-top:4px}
+.clientes{background:var(--panel);border-radius:6px;padding:20px;align-self:start}
+.busca{width:100%;min-height:46px;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:0 14px;font-size:16px;margin-bottom:12px}
+.contagem{font-size:14px;color:var(--muted);margin:0 0 6px}
+.lista{list-style:none;margin:0;padding:0;max-height:560px;overflow:auto}
+.lista a{display:grid;grid-template-columns:4px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 4px;border-top:1px solid var(--line);color:var(--ink);text-decoration:none}
+.lista a:hover{background:var(--bg)}
+.lista i{align-self:stretch;border-radius:2px}
+.lista small{display:block;color:var(--muted);font-size:14px}
+.lista em{font-style:normal;font-size:14px;color:var(--muted);white-space:nowrap}
+.guias{max-width:1340px;margin:0 auto;padding-block:12px 56px}
+.guias ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:0 28px}
+.guias a{display:block;padding:12px 0;border-top:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600}
+.guias a:hover{color:var(--blue)}
+.guias small{display:block;font-weight:400;color:var(--muted);font-size:14px}
+.vazio{color:var(--muted);margin:0;padding:12px 0;border-top:1px solid var(--line)}
+.erro{color:var(--red)}
+#aviso{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:6px;font-size:15px;max-width:calc(100% - 32px);z-index:5}
+@media(max-width:900px){.mesa{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){#entrada{grid-template-columns:minmax(0,1fr);align-items:start;gap:0}.pilha{height:150px;order:-1;margin-bottom:-24px}.capa::before,.capa::after{display:none}.capa{padding-left:24px}.tarja{padding-left:24px;margin-left:-24px}}
+@media(max-width:520px){.hora{font-size:26px}.pauta{column-gap:14px}dl div{grid-template-columns:minmax(0,1fr);gap:2px}.quem span{display:none}}
+@media(prefers-reduced-motion:no-preference){.pilha g.f{transition:transform .5s}}
+</style>
+</head>
+<body>
+
+<section id="entrada" class="pad">
+  <div class="capa">
+    <p class="orgao">Escritório de advocacia criminal, Varginha (MG)</p>
+    <h1>Painel do escritório</h1>
+    <div class="tarja">Só entra quem o escritório autorizou</div>
+    <dl>
+      <div><dt>Entrada</dt><dd>A conta Google de cada pessoa. Ninguém usa a senha de outro.</dd></div>
+      <div><dt>Arquivos</dt><dd>Continuam no Google Drive. Esta página só mostra o que você já pode abrir.</dd></div>
+      <div><dt>Registro</dt><dd>O Google anota quem abriu e quem mudou cada arquivo.</dd></div>
+    </dl>
+    <button class="entrar" id="entrar">Entrar com Google</button>
+    <p class="nota" id="notaEntrada"></p>
+  </div>
+  <div class="pilha" aria-hidden="true"><svg id="pilha"></svg></div>
+</section>
+
+<div id="app" hidden>
+  <header class="pad">
+    <div class="marca"><i></i>Painel</div>
+    <div class="quem"><span id="nome"></span><button class="sair" id="sair">Sair</button></div>
+  </header>
+  <p class="previa pad" id="previa" hidden>Prévia com dados de exemplo. Nenhum cliente real aparece aqui.</p>
+  <div class="seia pad" id="seia" hidden>
+    <p>O que espera a sua decisão no SEIA está no Painel do Dr.</p>
+    <a id="linkSeia" href="#">Abrir o Painel do Dr.</a>
+  </div>
+  <main class="mesa pad">
+    <section class="dia">
+      <h1 id="hoje"></h1>
+      <div class="bloco"><h2>Prazos</h2><ul class="prazos" id="prazos"></ul></div>
+      <div class="bloco"><h2>Agenda</h2><ul class="pauta" id="agenda"></ul></div>
+      <div class="bloco diario"><h2>Diário de publicações</h2><div id="diario"></div></div>
+    </section>
+    <aside class="clientes">
+      <h2>Pastas dos clientes</h2>
+      <input class="busca" id="busca" type="search" placeholder="Buscar por nome ou assunto" aria-label="Buscar cliente">
+      <p class="contagem" id="contagem"></p>
+      <ul class="lista" id="lista"></ul>
+    </aside>
+  </main>
+  <section class="guias pad">
+    <h2>Como fazer</h2>
+    <ul id="guias"></ul>
+  </section>
+</div>
+<div id="aviso" role="status" hidden></div>
+
+<script>
+{
+/* Configuração do site no ar. Sem clientId, a página roda em prévia, com dados de exemplo. */
+const CONFIG={clientId:'',pastas:{diario:'',clientes:[],guias:''},painelDr:'https://claude.ai/artifact/7UKLPaBGQa8nx7GbqTJMsT',drHash:''};
+const PREVIA=!CONFIG.clientId;
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DIAS=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const hoje=new Date();hoje.setHours(0,0,0,0);
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const dataLocal=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const somar=n=>{const d=new Date(hoje);d.setDate(d.getDate()+n);return iso(d)};
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const TARJAS=['var(--blue)','var(--ink)','var(--amber)','var(--red)'];
+let token=null,clientes=[];
+
+function avisar(t){const a=$('#aviso');a.textContent=t;a.hidden=false;clearTimeout(avisar.t);avisar.t=setTimeout(()=>a.hidden=true,3200)}
+function link(href,html,attrs=''){return PREVIA?`<a href="#" data-previa ${attrs}>${html}</a>`:`<a href="${esc(href)}" target="_blank" rel="noopener" ${attrs}>${html}</a>`}
+
+/* pilha de autos da tela de entrada */
+function pilha(){const s=$('#pilha');const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;let seed=7;const r=()=>(seed=seed*16807%2147483647)/2147483647;
+const n=Math.max(6,Math.floor(H/34)),h=H/(n+1.2),capas=['#c79f63','#d6b27a','#b88d52','#e0c08b'],tarjas=['#c8102e','#e3a400','#1d4ed8',null,null];let out='';
+for(let i=0;i<n;i++){const w=W*(.62+r()*.3),x=(W-w)/2+(r()-.5)*W*.12,y=H-(i+1)*h-6,c=capas[Math.floor(r()*capas.length)],t=tarjas[Math.floor(r()*tarjas.length)];
+out+=`<g class="f"><rect x="${x+6}" y="${y+6}" width="${w}" height="${h-4}" fill="rgba(0,0,0,.22)"/><rect x="${x}" y="${y}" width="${w}" height="${h-4}" fill="${c}"/><rect x="${x}" y="${y}" width="${w}" height="3" fill="rgba(255,255,255,.35)"/><rect x="${x}" y="${y+h-8}" width="${w}" height="4" fill="rgba(0,0,0,.18)"/>`;
+if(t)out+=`<rect x="${x+w*.7}" y="${y}" width="${Math.max(10,w*.05)}" height="${h-4}" fill="${t}"/>`;
+out+=`<rect x="${x+w*.12}" y="${y+h*.28}" width="${w*.32}" height="${h*.36}" rx="2" fill="#fbfaf6"/><rect x="${x+w*.15}" y="${y+h*.42}" width="${w*.22}" height="2" fill="#9aa1a9"/></g>`}
+s.innerHTML=out}
+const roPilha=new ResizeObserver(pilha);roPilha.observe($('#pilha'));
+
+/* desenho do painel */
+function quando(d){const dias=Math.round((dataLocal(d)-hoje)/864e5);
+if(dias<0)return{cls:'hoje',txt:`venceu ${dataLocal(d).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}`};
+if(dias===0)return{cls:'hoje',txt:'vence hoje'};
+if(dias===1)return{cls:'logo',txt:'vence amanhã'};
+if(dias<=3)return{cls:'logo',txt:`vence ${DIAS[dataLocal(d).getDay()]}`};
+return{cls:'',txt:`vence ${dataLocal(d).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}`}}
+function desenharAgenda(evts,erro){const el=$('#agenda');if(erro){el.outerHTML=`<p class="vazio erro" id="agenda">${esc(erro)}</p>`;return}
+if(!evts.length){el.innerHTML='<li><span></span><p class="vazio">Nada na sua agenda hoje.</p></li>';return}
+const agora=new Date(),hm=`${String(agora.getHours()).padStart(2,'0')}:${String(agora.getMinutes()).padStart(2,'0')}`;
+const prox=evts.findIndex(e=>e.hora>=hm);
+el.innerHTML=evts.map((e,i)=>`<li class="${i===prox?'agora':''}"><span class="hora">${esc(e.hora)}</span><div class="evt"><b>${esc(e.titulo)}</b><span>${esc(e.onde||'')}</span></div></li>`).join('')}
+function desenharPrazos(ps,erro){const el=$('#prazos');if(erro){el.innerHTML=`<li class="vazio erro">${esc(erro)}</li>`;return}
+if(!ps.length){el.innerHTML='<li class="vazio">Nenhum prazo no arquivo do dia. Eles aparecem aqui quando a conferência do DJEN grava a lista.</li>';return}
+el.innerHTML=ps.slice().sort((a,b)=>a.data<b.data?-1:1).map(p=>{const q=quando(p.data);return`<li class="prazo ${q.cls}"><span class="t"></span><div><b>${esc(p.titulo)}</b><br><span class="muted">${esc(p.cliente)}</span></div><span class="quando">${esc(q.txt)}</span></li>`}).join('')}
+function desenharDiario(fs){$('#diario').innerHTML=fs.length?fs.map(f=>link(f.link,esc(f.nome))).join('<br>'):'<p class="vazio">O diário de hoje ainda não foi gravado.</p>'}
+function desenharClientes(){const q=$('#busca').value.trim().toLowerCase();const vis=clientes.filter(c=>(c.nome+' '+(c.assunto||'')).toLowerCase().includes(q));
+$('#contagem').textContent=q?`${vis.length} de ${clientes.length} pastas`:`${clientes.length} pastas`;
+$('#lista').innerHTML=vis.length?vis.map(c=>`<li>${link(c.link,`<i style="background:${TARJAS[c.esc%TARJAS.length]}"></i><span>${esc(c.nome)}<small>${esc(c.assunto||c.escritorio)}</small></span><em>${esc(c.escritorio)}</em>`)}</li>`).join(''):'<li class="vazio">Nenhuma pasta com esse nome.</li>'}
+function desenharGuias(gs){$('#guias').innerHTML=gs.length?gs.map(g=>`<li>${link(g.link,`${esc(g.nome)}<small>${esc(g.nota||'Abre no Drive')}</small>`)}</li>`).join(''):'<li class="vazio">Nenhum guia na pasta ainda.</li>'}
+function abrirPainel(u){$('#entrada').hidden=true;$('#app').hidden=false;$('#nome').textContent=u.nome;$('#hoje').textContent=`${cap(DIAS[hoje.getDay()])}, ${hoje.getDate()} de ${MESES[hoje.getMonth()]}`;
+$('#seia').hidden=!u.dr;$('#linkSeia').href=CONFIG.painelDr;$('#previa').hidden=!PREVIA;window.scrollTo(0,0)}
+
+/* prévia: dados de exemplo */
+function previa(){abrirPainel({nome:'Rafael Gomes',dr:true});
+desenharAgenda([{hora:'08:30',titulo:'Conferir publicações do DJEN',onde:'Diário de publicações'},{hora:'09:30',titulo:'Audiência de instrução, Cliente C',onde:'Fórum de Varginha'},{hora:'13:30',titulo:'Atendimento, Cliente F',onde:'Escritório'},{hora:'16:00',titulo:'Reunião da equipe',onde:'Sala 101'},{hora:'20:05',titulo:'Exportar processo no SEEU',onde:'Janela das 20h às 24h'}]);
+desenharPrazos([{data:somar(0),titulo:'Memoriais',cliente:'Cliente A, ação penal'},{data:somar(1),titulo:'Resposta à acusação',cliente:'Cliente D, ação penal'},{data:somar(3),titulo:'Pedido de progressão de regime',cliente:'Cliente B, execução penal'},{data:somar(9),titulo:'Contrarrazões de apelação',cliente:'Cliente E, apelação criminal'}]);
+desenharDiario([{nome:'Diário de hoje: publicações e atos',link:''},{nome:'Diário de ontem',link:''}]);
+const ex=[['Cliente A','Ação penal, tráfico'],['Cliente B','Execução penal'],['Cliente C','Ação penal, roubo'],['Cliente D','Ação penal, receptação'],['Cliente E','Apelação criminal'],['Cliente F','Inquérito policial'],['Cliente G','Tribunal do júri'],['Cliente H','Medida protetiva'],['Cliente I','Execução penal'],['Cliente J','Habeas corpus'],['Cliente K','Ação penal, estelionato'],['Cliente L','Tribunal do júri']];
+clientes=ex.map((c,i)=>({nome:c[0],assunto:c[1],escritorio:i%3===2?'Escritório do Dr.':'Sociedade das Dras.',esc:i%3===2?1:0,link:''}));desenharClientes();
+desenharGuias([{nome:'Baixar os autos no PJe'},{nome:'Exportar o processo no SEEU',nota:'Só das 20h às 24h'},{nome:'Conferir publicações no DJEN'},{nome:'Protocolar petição no PJe'},{nome:'Pedir minuta ao SEIA'},{nome:'Guardar documento na pasta do cliente'}])}
+
+/* site no ar: login Google e leitura do Drive e da Agenda, só no navegador de quem entrou */
+const ESCOPOS='openid email profile https://www.googleapis.com/auth/drive.readonly https://www.googleapis.com/auth/calendar.readonly';
+async function api(url){const r=await fetch(url,{headers:{Authorization:`Bearer ${token}`}});if(!r.ok)throw new Error(`erro ${r.status}`);return r.json()}
+const D='https://www.googleapis.com/drive/v3/files';
+const lista=(q,ordem='name',n=200)=>api(`${D}?q=${encodeURIComponent(q+' and trashed=false')}&orderBy=${encodeURIComponent(ordem)}&pageSize=${n}&fields=files(id,name,mimeType,modifiedTime,webViewLink)&supportsAllDrives=true&includeItemsFromAllDrives=true`).then(j=>j.files||[]);
+const PASTA="mimeType='application/vnd.google-apps.folder'";
+async function hash(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t.trim().toLowerCase()));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function carregar(){const eu=await api('https://www.googleapis.com/oauth2/v3/userinfo');
+abrirPainel({nome:eu.name||eu.email,dr:!!CONFIG.drHash&&await hash(eu.email)===CONFIG.drHash});
+const ini=new Date(hoje),fim=new Date(hoje);fim.setDate(fim.getDate()+1);
+api(`https://www.googleapis.com/calendar/v3/calendars/primary/events?singleEvents=true&orderBy=startTime&timeMin=${ini.toISOString()}&timeMax=${fim.toISOString()}`)
+ .then(j=>desenharAgenda((j.items||[]).map(e=>({hora:e.start.dateTime?new Date(e.start.dateTime).toTimeString().slice(0,5):'Dia',titulo:e.summary||'(sem título)',onde:e.location||''}))))
+ .catch(e=>desenharAgenda([],`A agenda não carregou (${e.message}). Saia e entre de novo.`));
+if(CONFIG.pastas.diario){lista(`'${CONFIG.pastas.diario}' in parents and ${PASTA}`,'name desc',1).then(async m=>{if(!m.length)return desenharDiario([]);const fs=await lista(`'${m[0].id}' in parents`,'modifiedTime desc',40);
+ desenharDiario(fs.filter(f=>f.mimeType==='application/vnd.google-apps.document').slice(0,3).map(f=>({nome:f.name,link:f.webViewLink})));
+ const pj=fs.find(f=>f.name===`prazos_${iso(hoje)}.json`)||fs.find(f=>/^prazos.*\.json$/.test(f.name));
+ if(!pj)return desenharPrazos([]);const r=await fetch(`${D}/${pj.id}?alt=media`,{headers:{Authorization:`Bearer ${token}`}});desenharPrazos(r.ok?await r.json():[])})
+ .catch(e=>{desenharDiario([]);desenharPrazos([],`Os prazos não carregaram (${e.message}).`)})}
+const grupos=await Promise.all(CONFIG.pastas.clientes.map(async(id,i)=>{try{const p=await api(`${D}/${id}?fields=name&supportsAllDrives=true`);const fs=await lista(`'${id}' in parents and ${PASTA}`);return fs.map(f=>({nome:f.name,escritorio:p.name,esc:i,link:f.webViewLink}))}catch(e){return[]}}));
+clientes=grupos.flat().sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));desenharClientes();
+if(CONFIG.pastas.guias)lista(`'${CONFIG.pastas.guias}' in parents`).then(fs=>desenharGuias(fs.map(f=>({nome:f.name,link:f.webViewLink})))).catch(()=>desenharGuias([]))}
+let cliente=null;
+function gis(){return new Promise((ok,falha)=>{if(window.google?.accounts)return ok();const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=ok;s.onerror=()=>falha(new Error('O login do Google não carregou.'));document.head.appendChild(s)})}
+async function entrar(){if(PREVIA)return previa();try{await gis();
+cliente=cliente||google.accounts.oauth2.initTokenClient({client_id:CONFIG.clientId,scope:ESCOPOS,callback:r=>{if(r.error){$('#notaEntrada').textContent='O Google não liberou a entrada. Confira se o seu e-mail está na lista do escritório.';return}token=r.access_token;carregar().catch(e=>avisar(`Não consegui abrir o painel (${e.message}).`))}});
+cliente.requestAccessToken()}catch(e){$('#notaEntrada').textContent=e.message}}
+
+$('#entrar').onclick=entrar;
+$('#busca').oninput=desenharClientes;
+$('#sair').onclick=()=>{if(token&&window.google?.accounts)google.accounts.oauth2.revoke(token,()=>{});token=null;clientes=[];$('#app').hidden=true;$('#entrada').hidden=false;$('#busca').value=''};
+document.addEventListener('click',e=>{const a=e.target.closest('a[data-previa]');if(a){e.preventDefault();avisar('No site no ar, isto abre no Google Drive.')}});
+$('#notaEntrada').textContent=PREVIA?'Prévia: ao entrar, você vê o painel com dados de exemplo, sem cliente real.':'';
+}
+</script>
+</body>
+</html>
