@@ -129,6 +129,8 @@ button.cli:hover{border-color:var(--muted)}
 .vbar b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1 1 auto}
 #visorFrame{width:100%;height:100%;border:0;background:#fff}
 #visorCarga{display:grid;place-items:center;color:var(--muted)}
+.vsalvo{font-size:13px;color:var(--muted);white-space:nowrap}.vsalvo.erro{color:var(--accent)}.vsalvo.ok{color:var(--good)}
+@media (max-width:720px){.vsalvo{display:none}}
 @media (max-width:720px){
   .app{padding-bottom:110px}
   nav{position:fixed;z-index:20;left:max(8px,env(safe-area-inset-left,0px));right:max(8px,env(safe-area-inset-right,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px))}
@@ -208,7 +210,7 @@ button.cli:hover{border-color:var(--muted)}
 </div>
 
 <div id="visor" role="dialog" aria-modal="true" aria-labelledby="visorTitulo" hidden>
-  <div class="vbar"><b id="visorTitulo"></b><a class="cta ghost mini" id="visorDrive" target="_blank" rel="noopener" hidden>Abrir no Drive</a><button class="cta mini" id="visorFechar">Fechar</button></div>
+  <div class="vbar"><b id="visorTitulo"></b><span class="vsalvo" id="visorSalvo" role="status"></span><button class="cta ghost mini" id="visorEnviar" hidden>Enviar ao SEIA</button><a class="cta ghost mini" id="visorDrive" target="_blank" rel="noopener" hidden>Abrir no Drive</a><button class="cta mini" id="visorFechar">Fechar</button></div>
   <div id="visorCarga">Abrindo o painel…</div>
   <iframe id="visorFrame" title="Painel" sandbox="allow-scripts allow-downloads allow-modals allow-popups allow-popups-to-escape-sandbox allow-forms" referrerpolicy="no-referrer" hidden></iframe>
 </div>
@@ -228,7 +230,7 @@ const hoje=new Date();hoje.setHours(0,0,0,0);
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const cap=s=>s?s[0].toUpperCase()+s.slice(1):s;
 const frase=s=>cap(String(s).toLowerCase());
-let token=null,tokenLer=null,modo='completo',clientes=[],paineis=[],grupos=[],filtro=-1,dados={prazos:0,agenda:0};
+let token=null,tokenLer=null,podeGravar=false,euEmail='',modo='completo',clientes=[],paineis=[],grupos=[],filtro=-1,dados={prazos:0,agenda:0};
 
 function avisar(t){const a=$('#aviso');a.textContent=t;a.hidden=false;clearTimeout(avisar.t);avisar.t=setTimeout(()=>a.hidden=true,3600)}
 function link(href,html,cls=''){const ok=typeof href==='string'&&/^https:\/\//.test(href);return PREVIA||!ok?`<a href="#" data-previa class="${cls}">${html}</a>`:`<a href="${esc(href)}" target="_blank" rel="noopener" class="${cls}">${html}</a>`}
@@ -309,23 +311,52 @@ function desenharExemplos(){$('#exemplos').innerHTML=EXEMPLOS.map((e,k)=>`<artic
 $('#exemplos').querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>abrirVisor(EXEMPLOS[Number(b.dataset.ex)].titulo,{src:EXEMPLOS[Number(b.dataset.ex)].arquivo}))}
 
 /* visor: o painel roda numa moldura isolada, sem acesso a esta página nem ao login */
-const SHIM='<script>(function(){try{window.localStorage.getItem("_")}catch(e){var m=window.__SALVO__||{};var av=function(k,v){try{parent.postMessage({seiaPainel:1,k:k,v:v},"*")}catch(_){}};var s={getItem:function(k){return Object.prototype.hasOwnProperty.call(m,k)?m[k]:null},setItem:function(k,v){m[k]=String(v);av(k,m[k])},removeItem:function(k){delete m[k];av(k,null)},clear:function(){for(var k in m)av(k,null);m={}},key:function(i){return Object.keys(m)[i]||null},get length(){return Object.keys(m).length}};try{Object.defineProperty(window,"localStorage",{value:s,configurable:true})}catch(_){}}})();<\/script>';
+const SHIM='<script>(function(){try{window.localStorage.getItem("_")}catch(e){var m=window.__SALVO__||{};var av=function(k,v){try{parent.postMessage({seiaPainel:1,k:k,v:v},"*")}catch(_){}};var s={getItem:function(k){k=String(k);return Object.prototype.hasOwnProperty.call(m,k)?m[k]:null},setItem:function(k,v){k=String(k);m[k]=String(v);av(k,m[k])},removeItem:function(k){k=String(k);delete m[k];av(k,null)},clear:function(){for(var k in m)av(k,null);m={}},key:function(i){return Object.keys(m)[i]||null},get length(){return Object.keys(m).length}};try{Object.defineProperty(window,"localStorage",{value:s,configurable:true})}catch(_){}}})();<\/script>';
 /* O que o painel guardaria no navegador (comentários, OK, edição por cadeado) fica guardado aqui, por arquivo, e volta quando o painel é reaberto neste navegador. Para chegar ao executor, use "Salvar no PC" dentro do painel. */
-let painelAberto=null;
+let painelAberto=null,painelAtual=null,timerSalvar=null,enviadoEm=null;
+const estadoArq={};
+/* Junção do que cada pessoa guardou no mesmo painel: comentários somados (sem repetir), OK de qualquer um vale;
+   o resto (edição por cadeado, preferências de tela) fica só de quem fez. */
+function juntarEstados(meu,outros){const base=Object.assign({},meu);
+for(const o of outros)for(const k in o){const v=o[k];if(typeof v!=='string')continue;let a=null,b=null;try{b=JSON.parse(v)}catch(e){}
+ if(!b||typeof b!=='object'||!Array.isArray(b.cms))continue;try{a=JSON.parse(base[k]||'null')}catch(e){}
+ if(!a||typeof a!=='object'||!Array.isArray(a.cms))a={cms:[],ok:{}};
+ const vistos=new Set(a.cms.map(c=>`${c.id}|${c.t}`));for(const c of b.cms){if(c&&typeof c.t==='string'&&!vistos.has(`${c.id}|${c.t}`)){a.cms.push(c);vistos.add(`${c.id}|${c.t}`)}}
+ a.ok=Object.assign({},b.ok||{},a.ok||{});base[k]=JSON.stringify(a)}
+return base}
+function marcarSalvo(t,cls=''){const e=$('#visorSalvo');e.textContent=t;e.className='vsalvo'+(cls?' '+cls:'')}
+const hhmm=d=>`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+function agendarSalvar(){if(PREVIA||!podeGravar||!painelAtual)return;marcarSalvo('Salvando…');clearTimeout(timerSalvar);const p=painelAtual;timerSalvar=setTimeout(()=>salvarEstado(p),1500)}
+async function salvarEstado(p){timerSalvar=null;if(!podeGravar||!tokenLer)return;
+const corpo=JSON.stringify({formato:1,painel:p.id,autor:euEmail,em:new Date().toISOString(),enviado_ao_seia:p.enviado||null,ls:salvoDe(p.id)});
+try{let r;
+ if(estadoArq[p.id])r=await fetch(`https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(estadoArq[p.id])}?uploadType=media&supportsAllDrives=true`,{method:'PATCH',headers:{Authorization:`Bearer ${tokenLer}`,'Content-Type':'application/json'},body:corpo});
+ else{const lim='seia'+Math.random().toString(36).slice(2);const meta={name:`ESTADO DO PAINEL (não apagar) - ${p.tipo} ${p.titulo} - ${euEmail.split('@')[0]}.json`,mimeType:'application/json',parents:[p.pai],appProperties:{seiaPainel:p.id,seiaAutor:euEmail}};
+  r=await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&supportsAllDrives=true&fields=id',{method:'POST',headers:{Authorization:`Bearer ${tokenLer}`,'Content-Type':`multipart/related; boundary=${lim}`},body:`--${lim}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${lim}\r\nContent-Type: application/json\r\n\r\n${corpo}\r\n--${lim}--`})}
+ if(!r.ok)throw new Error(`erro ${r.status}`);if(!estadoArq[p.id]){const j=await r.json();estadoArq[p.id]=j.id}
+ if(painelAtual===p)marcarSalvo(p.enviado?`Enviado ao SEIA às ${hhmm(new Date(p.enviado))}`:`Salvo no Drive às ${hhmm(new Date())}`,'ok')}
+catch(e){if(painelAtual===p)marcarSalvo(`Não salvou no Drive (${e.message}). O que você fez fica neste navegador.`,'erro')}}
+async function carregarEstado(p){const q=`appProperties has { key='seiaPainel' and value='${p.id.replace(/'/g,'')}' } and trashed=false`;
+const fs=(await(await api(`${D}?q=${encodeURIComponent(q)}&fields=files(id,appProperties,modifiedTime)&pageSize=50&supportsAllDrives=true&includeItemsFromAllDrives=true`,tokenLer)).json()).files||[];
+let meu={},outros=[];for(const f of fs){let j=null;try{j=await(await api(`${D}/${encodeURIComponent(f.id)}?alt=media&supportsAllDrives=true`,tokenLer)).json()}catch(e){continue}
+ if(!j||typeof j.ls!=='object'||!j.ls)continue;const dono=(f.appProperties||{}).seiaAutor===euEmail;
+ if(dono){estadoArq[p.id]=f.id;meu=j.ls;if(j.enviado_ao_seia)p.enviado=j.enviado_ao_seia}else outros.push(j.ls)}
+return{meu,outros,pessoas:outros.length}}
 const chaveP=id=>`painel:${id}`;
 function salvoDe(id){try{return JSON.parse(localStorage.getItem(chaveP(id))||'{}')||{}}catch(e){return{}}}
 window.addEventListener('message',e=>{const f=$('#visorFrame');if(!painelAberto||e.source!==f.contentWindow||!e.data||e.data.seiaPainel!==1||typeof e.data.k!=='string')return;
- const o=salvoDe(painelAberto);if(e.data.v===null)delete o[e.data.k];else o[e.data.k]=String(e.data.v);try{localStorage.setItem(chaveP(painelAberto),JSON.stringify(o))}catch(_){}});
-function comShim(html,id){const ini=`<script>window.__SALVO__=${JSON.stringify(id?salvoDe(id):{}).replace(/</g,'\\u003c')};<\/script>`+SHIM;
+ const o=salvoDe(painelAberto),antes=o[e.data.k];if(e.data.v===null)delete o[e.data.k];else o[e.data.k]=String(e.data.v);if(antes===o[e.data.k])return;try{localStorage.setItem(chaveP(painelAberto),JSON.stringify(o))}catch(_){}agendarSalvar()});
+function comShim(html,id,salvo){const ini=`<script>window.__SALVO__=${JSON.stringify(salvo||(id?salvoDe(id):{})).replace(/</g,'\\u003c')};<\/script>`+SHIM;
 const m=/<head[^>]*>/i.exec(html);if(m)return html.slice(0,m.index+m[0].length)+ini+html.slice(m.index+m[0].length);const h=/<html[^>]*>/i.exec(html);if(h)return html.slice(0,h.index+h[0].length)+ini+html.slice(h.index+h[0].length);return ini+html}
-function abrirVisor(titulo,{src,html,drive,id}){painelAberto=html&&id?id:null;const f=$('#visorFrame');$('#visorTitulo').textContent=titulo;const d=$('#visorDrive');
+function abrirVisor(titulo,{src,html,drive,id,salvo,p}){painelAberto=html&&id?id:null;painelAtual=html&&p?p:null;$('#visorEnviar').hidden=!(painelAtual&&podeGravar);if(!painelAtual)marcarSalvo('');const f=$('#visorFrame');$('#visorTitulo').textContent=titulo;const d=$('#visorDrive');
 if(drive&&/^https:\/\//.test(drive)&&!PREVIA){d.href=drive;d.hidden=false}else d.hidden=true;
 $('#visor').hidden=false;document.body.style.overflow='hidden';
-if(src||html){$('#visorCarga').hidden=true;f.hidden=false;if(src){f.removeAttribute('srcdoc');f.src=src}else{f.removeAttribute('src');f.srcdoc=comShim(html,id)}}
+if(src||html){$('#visorCarga').hidden=true;f.hidden=false;if(src){f.removeAttribute('srcdoc');f.src=src}else{f.removeAttribute('src');f.srcdoc=comShim(html,id,salvo)}}
 else{f.hidden=true;$('#visorCarga').hidden=false;$('#visorCarga').textContent='Abrindo o painel…'}
 $('#visorFechar').focus()}
-function fecharVisor(){painelAberto=null;const f=$('#visorFrame');$('#visor').hidden=true;document.body.style.overflow='';f.removeAttribute('srcdoc');f.src='about:blank';f.hidden=true}
+function fecharVisor(){if(timerSalvar&&painelAtual){clearTimeout(timerSalvar);salvarEstado(painelAtual)}painelAberto=null;painelAtual=null;const f=$('#visorFrame');$('#visor').hidden=true;document.body.style.overflow='';f.removeAttribute('srcdoc');f.src='about:blank';f.hidden=true}
 $('#visorFechar').onclick=fecharVisor;
+$('#visorEnviar').onclick=()=>{const p=painelAtual;if(!p)return;p.enviado=new Date().toISOString();clearTimeout(timerSalvar);marcarSalvo('Enviando…');salvarEstado(p)};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#visor').hidden)fecharVisor()});
 
 /* prévia: dados de exemplo */
@@ -349,7 +380,7 @@ function desenharGuias(gs){$('#guias').innerHTML=gs.length?gs.map(g=>`<li>${link
 /* site no ar: login Google e leitura do Drive e da Agenda, só no navegador de quem entrou */
 /* Na entrada, o escopo mais estreito que serve: só nomes e links do Drive e só os eventos da Agenda.
    Ler o conteúdo de um arquivo (para abrir um painel aqui) é pedido à parte, só quando alguém clica em "Abrir aqui". */
-const E_DRIVE='https://www.googleapis.com/auth/drive.metadata.readonly',E_AGENDA='https://www.googleapis.com/auth/calendar.events.readonly',E_LER='https://www.googleapis.com/auth/drive.readonly';
+const E_DRIVE='https://www.googleapis.com/auth/drive.metadata.readonly',E_AGENDA='https://www.googleapis.com/auth/calendar.events.readonly',E_LER='https://www.googleapis.com/auth/drive.readonly',E_GRAVAR='https://www.googleapis.com/auth/drive.file';
 const ESCOPOS=`openid email profile ${E_DRIVE} ${E_AGENDA}`;
 async function api(url,tk=token){const r=await fetch(url,{headers:{Authorization:`Bearer ${tk}`}});if(!r.ok)throw new Error(`erro ${r.status}`);return r}
 const J=async(u)=>(await api(u)).json();
@@ -375,11 +406,11 @@ const pais=new Map();
 async function infoPasta(id){if(!pais.has(id))pais.set(id,J(`${D}/${id}?fields=id,name,parents&supportsAllDrives=true`).catch(()=>null));return pais.get(id)}
 async function grupoDoArquivo(f){let cur=(f.parents||[])[0],abaixo=null;for(let n=0;n<6&&cur;n++){const gi=grupos.findIndex(g=>g.id===cur);if(gi>=0)return abaixo?{g:grupos[gi],cliente:abaixo}:null;const p=await infoPasta(cur);if(!p)return null;abaixo=p;cur=(p.parents||[])[0]}return null}
 async function carregarPaineis(){const fs=await listaTudo("mimeType='text/html' and name contains 'PAINEL'",'id,name,parents,modifiedTime,webViewLink');
-const lidos=[];for(const f of fs){const g=await grupoDoArquivo(f);if(!g)continue;const n=lerNome(f.name,g.cliente.name);lidos.push(Object.assign(n,{id:f.id,cliente:g.cliente.name,pastaId:g.cliente.id,esc:g.g.i,link:f.webViewLink,mod:f.modifiedTime||''}))}
+const lidos=[];for(const f of fs){const g=await grupoDoArquivo(f);if(!g)continue;const n=lerNome(f.name,g.cliente.name);lidos.push(Object.assign(n,{id:f.id,pai:(f.parents||[])[0],cliente:g.cliente.name,pastaId:g.cliente.id,esc:g.g.i,link:f.webViewLink,mod:f.modifiedTime||''}))}
 const porChave=new Map();for(const p of lidos){const k=`${p.pastaId}|${p.tipo}|${p.titulo}`;const a=porChave.get(k);if(!a){porChave.set(k,Object.assign(p,{anteriores:0}));continue}
 const novo=(p.versao-a.versao)||(p.mod>a.mod?1:-1);if(novo>0){porChave.set(k,Object.assign(p,{anteriores:a.anteriores+1}))}else a.anteriores++}
 paineis=[...porChave.values()].sort((a,b)=>(b.dataIso||'').localeCompare(a.dataIso||'')||b.mod.localeCompare(a.mod));desenharPaineis()}
-async function carregar(){const eu=await J('https://www.googleapis.com/oauth2/v3/userinfo');
+async function carregar(){const eu=await J('https://www.googleapis.com/oauth2/v3/userinfo');euEmail=String(eu.email||'');
 abrirApp(eu.name||eu.email);
 const ids=modo==='completo'?CONFIG.pastas.clientes:CONFIG.pastas.apresentacao;
 grupos=await Promise.all(ids.map(async(id,i)=>{let nome='';try{nome=(await J(`${D}/${id}?fields=name&supportsAllDrives=true`)).name.replace(/^clientes\s*-\s*/i,'')}catch(e){}return{id,i,nome:nome||`Grupo ${i+1}`}}));
@@ -398,17 +429,21 @@ if(CONFIG.pastas.guias)listaTudo(`'${CONFIG.pastas.guias}' in parents`).then(fs=
 let cliente=null,clienteLer=null,pendente=null;
 function gis(){return new Promise((ok,falha)=>{if(window.google?.accounts)return ok();const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=ok;s.onerror=()=>falha(new Error('O login do Google não carregou.'));document.head.appendChild(s)})}
 async function lerPainel(p){$('#visorCarga').textContent='Abrindo o painel…';
-try{const r=await api(`${D}/${encodeURIComponent(p.id)}?alt=media&supportsAllDrives=true`,tokenLer);const html=await r.text();if($('#visor').hidden)return;abrirVisor(`${p.tipo} · ${p.titulo}`,{html,drive:p.link,id:p.id})}
+try{const r=await api(`${D}/${encodeURIComponent(p.id)}?alt=media&supportsAllDrives=true`,tokenLer);const html=await r.text();
+let st={meu:{},outros:[],pessoas:0},falhou=false;try{st=await carregarEstado(p)}catch(e){falhou=true}
+const salvo=juntarEstados(Object.assign({},st.meu,salvoDe(p.id)),st.outros);try{localStorage.setItem(chaveP(p.id),JSON.stringify(salvo))}catch(_){}
+if($('#visor').hidden)return;abrirVisor(`${p.tipo} · ${p.titulo}`,{html,drive:p.link,id:p.id,salvo,p});
+marcarSalvo(falhou?'O que outras pessoas salvaram não carregou.':!podeGravar?'Sem permissão de gravar: fica só neste navegador.':p.enviado?`Enviado ao SEIA às ${hhmm(new Date(p.enviado))}`:st.pessoas?`Com o que ${st.pessoas===1?'mais 1 pessoa salvou':`mais ${st.pessoas} pessoas salvaram`}`:'Salva sozinho no Drive',falhou||!podeGravar?'erro':'')}
 catch(e){if(/erro 40[13]/.test(e.message))tokenLer=null;$('#visorCarga').textContent=`O painel não abriu (${e.message}). Use "Abrir no Drive".`}}
 function abrirPainelDrive(p){abrirVisor(`${p.tipo} · ${p.titulo}`,{drive:p.link});
 if(PREVIA){$('#visorCarga').textContent='Na prévia, os painéis dos casos não abrem. No site no ar, o painel abre aqui.';return}
 if(tokenLer)return lerPainel(p);
 if(!clienteLer){$('#visorCarga').textContent='O login do Google ainda não carregou. Tente de novo.';return}
-pendente=p;$('#visorCarga').textContent='Na janela do Google, permita ler os arquivos do Drive para abrir o painel aqui.';
+pendente=p;$('#visorCarga').textContent='Na janela do Google, permita ver os arquivos do Drive (para abrir o painel aqui) e criar arquivos (para salvar sozinho o que você fizer no painel).';
 clienteLer.requestAccessToken()}
-function iniciarLeitor(){clienteLer=google.accounts.oauth2.initTokenClient({client_id:CONFIG.clientId,scope:E_LER,include_granted_scopes:true,
+function iniciarLeitor(){clienteLer=google.accounts.oauth2.initTokenClient({client_id:CONFIG.clientId,scope:`${E_LER} ${E_GRAVAR}`,include_granted_scopes:true,
  callback:r=>{const p=pendente;pendente=null;if(r.error||!google.accounts.oauth2.hasGrantedAllScopes(r,E_LER)){$('#visorCarga').textContent='Sem a permissão de leitura, o painel abre só no Drive. Use "Abrir no Drive".';return}
- tokenLer=r.access_token;if(p)lerPainel(p)},
+ tokenLer=r.access_token;podeGravar=google.accounts.oauth2.hasGrantedAllScopes(r,E_GRAVAR);if(p)lerPainel(p)},
  error_callback:()=>{pendente=null;$('#visorCarga').textContent='A janela do Google fechou. Use "Abrir no Drive" ou tente de novo.'}})}
 async function entrar(m){modo=m;if(PREVIA)return previa();try{await gis();
 cliente=google.accounts.oauth2.initTokenClient({client_id:CONFIG.clientId,scope:ESCOPOS,callback:r=>{if(r.error){$('#notaEntrada').textContent='O Google não liberou a entrada. Confira se o seu e-mail está na lista do escritório.';return}
@@ -420,7 +455,7 @@ $('#entrar').onclick=()=>entrar('completo');
 $('#apresentar').onclick=()=>entrar('apresentacao');
 $('#busca').oninput=desenharClientes;
 /* Sair descarta o acesso desta página e recarrega, sem revogar a permissão no Google: assim a tela de permissão não volta a cada entrada (achado C2, risco aceito pelo CEO em 11/12, cartão H39). */
-$('#sair').onclick=()=>{token=null;tokenLer=null;location.reload()};
+$('#sair').onclick=()=>{if(timerSalvar&&painelAtual){clearTimeout(timerSalvar);salvarEstado(painelAtual).finally(()=>location.reload());token=null;return}token=null;tokenLer=null;location.reload()};
 $('#atualizar').onclick=()=>{if(PREVIA)return previa();carregar().catch(e=>avisar(`Não consegui atualizar (${e.message}).`))};
 document.addEventListener('click',e=>{const a=e.target.closest('a[data-previa]');if(a){e.preventDefault();avisar('No site no ar, isto abre no Google Drive.')}});
 $('#notaEntrada').textContent=PREVIA?'Prévia: ao entrar, você vê o painel com dados de exemplo, sem cliente real.':'"Entrar para apresentar" mostra só a pasta da sociedade das Dras.: sem a sua agenda, os seus clientes e os seus prazos.';
