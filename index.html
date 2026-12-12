@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; connect-src https://www.googleapis.com https://oauth2.googleapis.com https://accounts.google.com/gsi/; frame-src 'self' https://accounts.google.com/gsi/; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/client https://apis.google.com; style-src 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; connect-src https://www.googleapis.com https://oauth2.googleapis.com https://accounts.google.com/gsi/; frame-src 'self' https://accounts.google.com/gsi/ https://docs.google.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <title>Painel do escritório</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
@@ -133,7 +133,8 @@ button.cli:hover{border-color:var(--muted)}
 #aviso{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;font-size:15px;max-width:calc(100% - 32px);z-index:30}
 .previa{background:var(--wait-bg);color:var(--ink);font-size:13.5px;padding:6px 12px;border-radius:10px;margin:0}
 /* visor de painel */
-#visor{position:fixed;inset:0;z-index:40;background:var(--bg);display:grid;grid-template-rows:auto minmax(0,1fr)}
+#visor{position:fixed;inset:0;z-index:40;background:var(--bg);display:grid;grid-template-rows:auto auto minmax(0,1fr)}
+.vresp{display:flex;gap:12px;align-items:flex-start;padding:10px 14px;background:var(--info-bg);border-bottom:1px solid var(--line)}.vresp-c{flex:1 1 auto;display:grid;gap:4px}.vresp b{color:var(--info);font-size:13.5px}.vresp p{margin:0;white-space:pre-wrap;font-size:15px;max-height:30vh;overflow:auto}
 .vbar{display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 8px max(12px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line);background:var(--surface)}
 .vbar b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1 1 auto}
 #visorFrame{width:100%;height:100%;border:0;background:#fff}
@@ -170,7 +171,7 @@ button.cli:hover{border-color:var(--muted)}
 <div id="app" class="app" hidden>
   <header>
     <div class="brand"><h1>Painel do escritório</h1><p class="hoje-data" id="hoje"></p><span class="modo" id="modo" hidden></span>
-      <span class="quem"><span class="nome" id="nome"></span><button class="chip" id="atualizar">Atualizar</button><button class="chip" id="sair">Sair</button></span></div>
+      <span class="quem"><button class="chip" id="liberar" hidden>Liberar gravação no Drive</button><span class="nome" id="nome"></span><button class="chip" id="atualizar">Atualizar</button><button class="chip" id="sair">Sair</button></span></div>
     <p class="previa" id="previa" hidden>Prévia com dados de exemplo. Nenhum cliente real aparece aqui.</p>
     <nav role="tablist" aria-label="Seções">
       <button role="tab" data-aba="hoje" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Hoje</span><span class="n zero" id="nHoje">0</span></button>
@@ -222,7 +223,8 @@ button.cli:hover{border-color:var(--muted)}
 </div>
 
 <div id="visor" role="dialog" aria-modal="true" aria-labelledby="visorTitulo" hidden>
-  <div class="vbar"><b id="visorTitulo"></b><span class="vsalvo" id="visorSalvo" role="status"></span><button class="cta ghost mini" id="visorEnviar" hidden>Enviar ao SEIA</button><a class="cta ghost mini" id="visorDrive" target="_blank" rel="noopener" hidden>Abrir no Drive</a><button class="cta mini" id="visorFechar">Fechar</button></div>
+  <div class="vbar"><b id="visorTitulo"></b><span class="vsalvo" id="visorSalvo" role="status"></span><button class="cta mini" id="visorLiberar" hidden>Liberar gravação no Drive</button><button class="cta ghost mini" id="visorEnviar" hidden>Enviar ao SEIA</button><a class="cta ghost mini" id="visorDrive" target="_blank" rel="noopener" hidden>Abrir no Drive</a><button class="cta mini" id="visorFechar">Fechar</button></div>
+  <div class="vresp" id="visorResp" hidden><div class="vresp-c"><b id="visorRespT">Resposta do SEIA</b><p id="visorRespTexto"></p></div><button class="chip" id="visorRespX">Fechar</button></div>
   <div id="visorCarga">Abrindo o painel…</div>
   <iframe id="visorFrame" title="Painel" sandbox="allow-scripts allow-downloads allow-modals allow-popups allow-popups-to-escape-sandbox allow-forms" referrerpolicy="no-referrer" hidden></iframe>
 </div>
@@ -232,6 +234,7 @@ button.cli:hover{border-color:var(--muted)}
 {
 /* Configuração do site no ar. Sem clientId, a página roda em prévia, com dados de exemplo. */
 const CONFIG={clientId:'896594971326-e3pbnlljrk15gke1ln4fnn04taa917v9.apps.googleusercontent.com',pastas:{diario:'1k0vmO8G7yWce_KKZnaFByWb3aVo0XC4e',prazosDras:'1zfvWiiOxhbUrgHruk1TDetE16lmdKhgM',clientes:['1PhnSU9fasHJgpT2ZlYwF3ezLlq-8BhiS','1u2fsr0E7yUK2iMZmOKX6u9YLngwFP79s'],apresentacao:['1PhnSU9fasHJgpT2ZlYwF3ezLlq-8BhiS'],guias:'1Zznx0WHDJ1y9EePBO7RDRMKM7WZn9cUx',sistema:'1een6XEIZPz4I_Rr028bSqj8ZfdNYoaQ-'}};
+const SEIA={apiKey:'',appId:'896594971326',sistemaPai:'12GDzd84zgCqYSVIL5JTzl_5Q8ceUsyz8',enviar:'https://claude.ai/artifact/DiY6GCraRL2iQN2jseJFcW'};
 const PREVIA=!CONFIG.clientId;
 const EXEMPLOS=[{titulo:'Painel de revisão de peça',nota:'Peça de exemplo, sem cliente real: grifo do que mudou, comentário por trecho, OK por parágrafo e o que espera decisão.',arquivo:'exemplos/revisao-de-peca.html'}];
 const $=s=>document.querySelector(s);
@@ -317,6 +320,7 @@ async function enviarDecisao(c,d){const em=new Date().toISOString(),lim='seia'+M
 const meta={name:`DECISÃO 30 DIAS - ${String(c.nome).split(/\s+-\s+/)[0]} - ${em.slice(0,10)} - ${euEmail.split('@')[0]}.json`,mimeType:'application/json',parents:[CONFIG.pastas.sistema||c.id],description:d.texto,appProperties:{seia30:'1',seia30cli:c.id,seia30tipo:d.tipo,seia30ate:d.ate,seia30em:em,seia30autor:euEmail}};
 const corpo=JSON.stringify({formato:1,cliente:c.id,tipo:d.tipo,texto:d.texto,ate:d.ate,em,autor:euEmail,dias_sem_movimento:c.dias});
 const r=await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&supportsAllDrives=true&fields=id',{method:'POST',headers:{Authorization:`Bearer ${tokenLer}`,'Content-Type':`multipart/related; boundary=${lim}`},body:`--${lim}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${lim}\r\nContent-Type: application/json\r\n\r\n${corpo}\r\n--${lim}--`});
+if(r.status===403||r.status===404){pedirLiberacao();throw new Error('falta liberar a pasta do sistema: aperte "Liberar gravação no Drive", no alto da página')}
 if(!r.ok)throw new Error(`erro ${r.status}`);c.dec={tipo:d.tipo,texto:d.texto,ate:d.ate,em};c.mov=em;c.dias=0}
 async function carregar30(){await Promise.all(clientes.map(async c=>{if(!c.id)return;try{const j=await J(`${D}?q=${encodeURIComponent(`'${c.id}' in parents and trashed=false`)}&orderBy=modifiedTime desc&pageSize=1&fields=files(modifiedTime)&supportsAllDrives=true&includeItemsFromAllDrives=true`);
  const m=[(j.files||[])[0]?.modifiedTime,c.modPasta].filter(Boolean).sort().pop();c.mov=m||null;c.dias=diasDesde(m)}catch(e){c.dias=null}}));
@@ -376,6 +380,31 @@ for(const o of outros)for(const k in o){const v=o[k];if(typeof v!=='string')cont
  const vistos=new Set(a.cms.map(c=>`${c.id}|${c.t}`));for(const c of b.cms){if(c&&typeof c.t==='string'&&!vistos.has(`${c.id}|${c.t}`)){a.cms.push(c);vistos.add(`${c.id}|${c.t}`)}}
  a.ok=Object.assign({},b.ok||{},a.ok||{});base[k]=JSON.stringify(a)}
 return base}
+let timerResp=null,respVista={};
+async function buscarResposta(p,silencioso){if(PREVIA||!tokenLer||!CONFIG.pastas.sistema)return null;
+try{const q=`'${CONFIG.pastas.sistema}' in parents and name contains 'RESPOSTA DO SEIA - ${p.id.replace(/'/g,'')}' and trashed=false`;
+ const j=await(await api(`${D}?q=${encodeURIComponent(q)}&orderBy=createdTime desc&pageSize=1&fields=files(id,createdTime)&supportsAllDrives=true&includeItemsFromAllDrives=true`,tokenLer)).json();
+ const f=(j.files||[])[0];if(!f)return null;const r=await(await api(`${D}/${encodeURIComponent(f.id)}?alt=media&supportsAllDrives=true`,tokenLer)).json();
+ if(painelAtual!==p)return null;const em=new Date(r.em||f.createdTime);
+ $('#visorRespT').textContent=`Resposta do SEIA · ${em.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})} às ${hhmm(em)}`;$('#visorRespTexto').textContent=String(r.texto||'');$('#visorResp').hidden=false;
+ const nova=!respVista[p.id]||respVista[p.id]!==f.id;respVista[p.id]=f.id;return{nova,em}}catch(e){return null}}
+function esperarResposta(p){clearInterval(timerResp);const ini=Date.now(),antes=respVista[p.id]||null;
+timerResp=setInterval(async()=>{if(painelAtual!==p||Date.now()-ini>6*60e3){clearInterval(timerResp);if(painelAtual===p&&respVista[p.id]===antes)marcarSalvo('A resposta ainda não chegou. Reabra o painel daqui a pouco.','erro');return}
+ const r=await buscarResposta(p,true);if(r&&respVista[p.id]!==antes){clearInterval(timerResp);marcarSalvo(`Resposta do SEIA chegou às ${hhmm(r.em)}`,'ok')}},20000)}
+$('#visorRespX').onclick=()=>{$('#visorResp').hidden=true};
+$('#liberar').onclick=liberarPasta;$('#visorLiberar').onclick=liberarPasta;
+/* Liberar a pasta do sistema: o seletor de pastas do Google dá ao site licença para gravar só nessa pasta (permissão drive.file). Cada pessoa faz uma vez. */
+let precisaLiberar=false,depoisLiberar=null;
+function pedirLiberacao(fn){precisaLiberar=true;depoisLiberar=fn||null;$('#liberar').hidden=false;$('#visorLiberar').hidden=false}
+function gapiCarregar(){return new Promise((ok,falha)=>{if(window.google&&google.picker)return ok();const s=document.createElement('script');s.src='https://apis.google.com/js/api.js';
+ s.onload=()=>{try{gapi.load('picker',{callback:ok,onerror:()=>falha(new Error('O seletor do Google não carregou.'))})}catch(e){falha(e)}};s.onerror=()=>falha(new Error('O seletor do Google não carregou.'));document.head.appendChild(s)})}
+async function liberarPasta(){if(!SEIA.apiKey){avisar('A liberação da pasta ainda está sendo preparada. O que você fez fica guardado neste navegador.');return}
+if(!tokenLer){avisar('Abra um painel primeiro (o Google pede a permissão de ver e criar arquivos).');return}
+try{await gapiCarregar();const v=new google.picker.DocsView(google.picker.ViewId.FOLDERS).setIncludeFolders(true).setSelectFolderEnabled(true).setMimeTypes('application/vnd.google-apps.folder');if(SEIA.sistemaPai)v.setParent(SEIA.sistemaPai);
+ new google.picker.PickerBuilder().addView(v).setOAuthToken(tokenLer).setDeveloperKey(SEIA.apiKey).setAppId(SEIA.appId).setTitle('Escolha a pasta PAINEIS - ESTADO E DECISOES').setLocale('pt-BR')
+ .setCallback(d=>{if(d.action!==google.picker.Action.PICKED)return;const id=(d.docs&&d.docs[0]||{}).id;if(id!==CONFIG.pastas.sistema){avisar('Escolha a pasta "PAINEIS - ESTADO E DECISOES".');return}
+  precisaLiberar=false;$('#liberar').hidden=true;$('#visorLiberar').hidden=true;avisar('Pasta liberada. Gravando…');const fn=depoisLiberar;depoisLiberar=null;if(fn)fn()}).build().setVisible(true)}
+catch(e){avisar(e.message||'O seletor do Google não abriu.')}}
 function marcarSalvo(t,cls=''){const e=$('#visorSalvo');e.textContent=t;e.className='vsalvo'+(cls?' '+cls:'')}
 const hhmm=d=>`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
 function agendarSalvar(){if(PREVIA||!podeGravar||!painelAtual)return;marcarSalvo('Salvando…');clearTimeout(timerSalvar);const p=painelAtual;timerSalvar=setTimeout(()=>salvarEstado(p),1500)}
@@ -385,9 +414,10 @@ try{let r;
  if(estadoArq[p.id])r=await fetch(`https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(estadoArq[p.id])}?uploadType=media&supportsAllDrives=true`,{method:'PATCH',headers:{Authorization:`Bearer ${tokenLer}`,'Content-Type':'application/json'},body:corpo});
  else{const lim='seia'+Math.random().toString(36).slice(2);const meta={name:`ESTADO DO PAINEL - ${String(p.cliente).split(/\s+-\s+/)[0]} - ${p.tipo} ${p.titulo} - ${euEmail.split('@')[0]}.json`,mimeType:'application/json',parents:[CONFIG.pastas.sistema||p.pai],appProperties:{seiaTipo:'estado',seiaPainel:p.id,seiaCli:p.pastaId||'',seiaAutor:euEmail}};
   r=await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&supportsAllDrives=true&fields=id',{method:'POST',headers:{Authorization:`Bearer ${tokenLer}`,'Content-Type':`multipart/related; boundary=${lim}`},body:`--${lim}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${lim}\r\nContent-Type: application/json\r\n\r\n${corpo}\r\n--${lim}--`})}
+ if(r.status===403||r.status===404){pedirLiberacao(()=>salvarEstado(p));if(painelAtual===p)marcarSalvo('Falta liberar a pasta do sistema: aperte "Liberar gravação no Drive".','erro');return false}
  if(!r.ok)throw new Error(`erro ${r.status}`);if(!estadoArq[p.id]){const j=await r.json();estadoArq[p.id]=j.id}
- if(painelAtual===p)marcarSalvo(p.enviado?`Enviado ao SEIA às ${hhmm(new Date(p.enviado))}`:`Salvo no Drive às ${hhmm(new Date())}`,'ok')}
-catch(e){if(painelAtual===p)marcarSalvo(`Não salvou no Drive (${e.message}). O que você fez fica neste navegador.`,'erro')}}
+ if(painelAtual===p)marcarSalvo(p.enviado?`Enviado ao SEIA às ${hhmm(new Date(p.enviado))}`:`Salvo no Drive às ${hhmm(new Date())}`,'ok');return true}
+catch(e){if(painelAtual===p)marcarSalvo(`Não salvou no Drive (${e.message}). O que você fez fica neste navegador.`,'erro');return false}}
 async function carregarEstado(p){const q=`appProperties has { key='seiaPainel' and value='${p.id.replace(/'/g,'')}' } and trashed=false`;
 const fs=(await(await api(`${D}?q=${encodeURIComponent(q)}&fields=files(id,appProperties,modifiedTime)&pageSize=50&supportsAllDrives=true&includeItemsFromAllDrives=true`,tokenLer)).json()).files||[];
 let meu={},outros=[];for(const f of fs){let j=null;try{j=await(await api(`${D}/${encodeURIComponent(f.id)}?alt=media&supportsAllDrives=true`,tokenLer)).json()}catch(e){continue}
@@ -406,9 +436,10 @@ $('#visor').hidden=false;document.body.style.overflow='hidden';
 if(src||html){$('#visorCarga').hidden=true;f.hidden=false;if(src){f.removeAttribute('srcdoc');f.src=src}else{f.removeAttribute('src');f.srcdoc=comShim(html,id,salvo)}}
 else{f.hidden=true;$('#visorCarga').hidden=false;$('#visorCarga').textContent='Abrindo o painel…'}
 $('#visorFechar').focus()}
-function fecharVisor(){if(timerSalvar&&painelAtual){clearTimeout(timerSalvar);salvarEstado(painelAtual)}painelAberto=null;painelAtual=null;const f=$('#visorFrame');$('#visor').hidden=true;document.body.style.overflow='';f.removeAttribute('srcdoc');f.src='about:blank';f.hidden=true}
+function fecharVisor(){clearInterval(timerResp);$('#visorResp').hidden=true;if(timerSalvar&&painelAtual){clearTimeout(timerSalvar);salvarEstado(painelAtual)}painelAberto=null;painelAtual=null;const f=$('#visorFrame');$('#visor').hidden=true;document.body.style.overflow='';f.removeAttribute('srcdoc');f.src='about:blank';f.hidden=true}
 $('#visorFechar').onclick=fecharVisor;
-$('#visorEnviar').onclick=()=>{const p=painelAtual;if(!p)return;p.enviado=new Date().toISOString();clearTimeout(timerSalvar);marcarSalvo('Enviando…');salvarEstado(p)};
+$('#visorEnviar').onclick=()=>{const p=painelAtual;if(!p)return;window.open(SEIA.enviar,'_blank','noopener');p.enviado=new Date().toISOString();clearTimeout(timerSalvar);marcarSalvo('Enviando…');
+ salvarEstado(p).then(ok=>{if(ok){marcarSalvo('Salvo. Na página "Enviar ao SEIA" que abriu, aperte "Avisar o SEIA"; a resposta aparece aqui.','ok');esperarResposta(p)}})};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#visor').hidden)fecharVisor()});
 
 /* prévia: dados de exemplo */
@@ -484,7 +515,7 @@ async function lerPainel(p){$('#visorCarga').textContent='Abrindo o painel…';
 try{const r=await api(`${D}/${encodeURIComponent(p.id)}?alt=media&supportsAllDrives=true`,tokenLer);const html=await r.text();
 let st={meu:{},outros:[],pessoas:0},falhou=false;try{st=await carregarEstado(p)}catch(e){falhou=true}
 const salvo=juntarEstados(Object.assign({},st.meu,salvoDe(p.id)),st.outros);try{localStorage.setItem(chaveP(p.id),JSON.stringify(salvo))}catch(_){}
-if($('#visor').hidden)return;abrirVisor(`${p.tipo} · ${p.titulo}`,{html,drive:p.link,id:p.id,salvo,p});
+if($('#visor').hidden)return;abrirVisor(`${p.tipo} · ${p.titulo}`,{html,drive:p.link,id:p.id,salvo,p});buscarResposta(p);
 marcarSalvo(falhou?'O que outras pessoas salvaram não carregou.':!podeGravar?'Sem permissão de gravar: fica só neste navegador.':p.enviado?`Enviado ao SEIA às ${hhmm(new Date(p.enviado))}`:st.pessoas?`Com o que ${st.pessoas===1?'mais 1 pessoa salvou':`mais ${st.pessoas} pessoas salvaram`}`:'Salva sozinho no Drive',falhou||!podeGravar?'erro':'')}
 catch(e){if(/erro 40[13]/.test(e.message))tokenLer=null;$('#visorCarga').textContent=`O painel não abriu (${e.message}). Use "Abrir no Drive".`}}
 function abrirPainelDrive(p){abrirVisor(`${p.tipo} · ${p.titulo}`,{drive:p.link});
