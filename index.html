@@ -5,98 +5,138 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; connect-src https://www.googleapis.com https://oauth2.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; connect-src https://www.googleapis.com https://oauth2.googleapis.com https://accounts.google.com/gsi/; frame-src 'self' https://accounts.google.com/gsi/; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <title>Painel do escritório</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
 <style>
-/* VOICE work: the lawyer's desk for the day, calm and exact
-   IDEA the cover of a criminal case file (capa dos autos), whose coloured tarjas mark what is urgent
-   PICTURE entry: a pile of case files seen from the side, tarjas showing; inside: the day's pauta with big hanging times and prazos wearing tarjas
-   COLOUR white sheet, ink #17191c, slate-blue desk #263a57, tarja red #c8102e, amber #e3a400, blue #1d4ed8
-   TYPE Archivo expanded 800 for titles, Archivo condensed 700 for times, Archivo 400 for text
-   LAYOUT laptop: header, then Hoje (wide) beside Clientes, Como fazer band below; phone: header, Hoje, Clientes, Como fazer */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#17191c,#eceef1);--muted:light-dark(#596069,#a6adb6);--line:light-dark(#e1e4e8,#2c3138);--panel:light-dark(#f4f5f7,#1a1e23);--desk:light-dark(#263a57,#16223a);--sheet:light-dark(#ffffff,#1d2128);--red:light-dark(#c8102e,#ff6276);--redbg:light-dark(#fde8eb,#3d1b22);--amber:light-dark(#e3a400,#ffc94d);--amberbg:light-dark(#fff5d9,#3a3013);--blue:light-dark(#1d4ed8,#8aabff)}
-:root[data-theme=light]{color-scheme:light}
-:root[data-theme=dark]{color-scheme:dark}
+/* Mesmo sistema visual do Painel do Dr. e dos painéis de caso: Source Serif 4 nos títulos, IBM Plex Sans no texto,
+   cartões brancos com faixa de cor à esquerda, abas em barra arredondada. A capa dos autos fica só na entrada. */
+:root{
+  --bg:#eef0f3;--surface:#fff;--surface-2:#f5f6f8;--ink:#161a23;--muted:#5a6272;--line:#d5d9e0;
+  --accent:#7a2e2e;--accent-ink:#fff;--accent-soft:#f4e6e6;
+  --good:#256b45;--good-bg:#e2f2e9;--wait:#8a5a00;--wait-bg:#fbefd2;--info:#2b4f8c;--info-bg:#e3ebf8;
+  --of0:#2f6b3a;--of1:#7a2e2e;--of2:#2b4f8c;
+  --desk:#263a57;--sheet:#fff;--tarja:#a3262a;
+  --shadow:0 1px 2px rgba(22,26,35,.06),0 4px 14px rgba(22,26,35,.05);
+  --display:"Source Serif 4",Georgia,"Times New Roman",serif;
+  --body:"IBM Plex Sans","Segoe UI",Roboto,system-ui,sans-serif;
+  --mono:"IBM Plex Mono","SFMono-Regular",Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#11141a;--surface:#1a1e27;--surface-2:#222733;--ink:#eceef2;--muted:#a3a9b6;--line:#323846;
+  --accent:#e39c9c;--accent-ink:#2a0f0f;--accent-soft:#3a2224;
+  --good:#8fd3a6;--good-bg:#1c3326;--wait:#e8c26a;--wait-bg:#3a3018;--info:#9fbbee;--info-bg:#1f2b44;
+  --of0:#8fd3a6;--of1:#e39c9c;--of2:#9fbbee;--desk:#16223a;--sheet:#1d2128;--tarja:#d9535a;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25);color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11141a;--surface:#1a1e27;--surface-2:#222733;--ink:#eceef2;--muted:#a3a9b6;--line:#323846;
+  --accent:#e39c9c;--accent-ink:#2a0f0f;--accent-soft:#3a2224;
+  --good:#8fd3a6;--good-bg:#1c3326;--wait:#e8c26a;--wait-bg:#3a3018;--info:#9fbbee;--info-bg:#1f2b44;
+  --of0:#8fd3a6;--of1:#e39c9c;--of2:#9fbbee;--desk:#16223a;--sheet:#1d2128;--tarja:#d9535a;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25);color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
-a{color:var(--blue)}
-button,input{font:inherit;color:inherit}
-:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-.pad{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-h1,h2{font-weight:800;font-stretch:112%;letter-spacing:-.02em;line-height:1.05;margin:0}
-.muted{color:var(--muted)}
-/* entrada */
-#entrada{min-height:100svh;background:var(--desk);display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:center;gap:4vw;padding-block:calc(env(safe-area-inset-top,0px) + 40px) 40px;margin-top:calc(-1*env(safe-area-inset-top,0px))}
-.capa{background:var(--sheet);color:var(--ink);border-radius:3px;padding:40px clamp(24px,4vw,48px) 32px clamp(44px,5vw,64px);position:relative;max-width:620px;box-shadow:0 1px 0 rgba(0,0,0,.25)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15.5px;line-height:1.5;overflow-x:clip}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+a{color:var(--accent)}
+button,input{font-family:var(--body);color:inherit}
+:focus-visible{outline:3px solid var(--info);outline-offset:2px}
+
+/* entrada: capa dos autos */
+#entrada{min-height:100svh;background:var(--desk);display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:center;gap:4vw;
+  padding:calc(env(safe-area-inset-top,0px) + 40px) max(5vw,16px) 40px;margin-top:calc(-1*env(safe-area-inset-top,0px))}
+.capa{background:var(--sheet);color:var(--ink);border-radius:4px;padding:40px clamp(24px,4vw,48px) 32px clamp(44px,5vw,64px);position:relative;max-width:620px;box-shadow:0 1px 0 rgba(0,0,0,.25)}
 .capa::before,.capa::after{content:"";position:absolute;left:18px;width:10px;height:10px;border-radius:50%;background:var(--desk)}
 .capa::before{top:58%}.capa::after{top:calc(58% + 64px)}
-.capa h1{font-size:clamp(34px,4.6vw,52px)}
-.tarja{background:var(--red);color:#fff;font-weight:700;font-stretch:88%;font-size:17px;padding:10px clamp(44px,5vw,64px);margin:26px calc(-1*clamp(24px,4vw,48px)) 26px calc(-1*clamp(44px,5vw,64px))}
-dl{margin:0 0 26px;display:grid;gap:12px}
-dl div{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:12px;border-top:1px solid var(--line);padding-top:10px}
-dt{font-weight:700}dd{margin:0}
-.entrar{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border-radius:6px;border:0;background:var(--ink);color:var(--bg);font-weight:700;cursor:pointer}
-.entrar:hover{background:var(--blue);color:#fff}
+.capa h1{font-family:var(--display);font-weight:600;font-size:clamp(34px,4.4vw,50px);line-height:1.05;letter-spacing:-.015em;margin:0}
+.tarja{background:var(--tarja);color:#fff;font-weight:600;font-size:16px;padding:10px clamp(44px,5vw,64px);margin:24px calc(-1*clamp(24px,4vw,48px)) 24px calc(-1*clamp(44px,5vw,64px))}
+dl{margin:0 0 24px;display:grid;gap:12px}
+dl div{display:grid;grid-template-columns:7em minmax(0,1fr);gap:12px;border-top:1px solid var(--line);padding-top:10px}
+dt{font-weight:600}dd{margin:0}
+.entrar{display:flex;flex-wrap:wrap;gap:10px}
+.cta{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font-size:16px;font-weight:600;padding:12px 20px;border-radius:12px;border:0;background:var(--accent);color:var(--accent-ink);cursor:pointer;min-height:48px}
+.cta.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
+.cta.mini{font-size:14px;min-height:40px;padding:8px 14px;border-radius:10px}
 .nota{font-size:14px;color:var(--muted);margin:14px 0 0}
 .pilha{position:relative;height:min(70svh,560px)}
 .pilha svg{position:absolute;inset:0;width:100%;height:100%}
-/* app */
-header{position:sticky;top:env(safe-area-inset-top,0px);z-index:3;background:var(--bg);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:16px;min-height:60px}
-body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:4}
-.marca{display:flex;align-items:center;gap:10px;font-weight:800;font-stretch:118%;font-size:20px;letter-spacing:-.02em}
-.marca i{width:22px;height:12px;background:var(--red);display:block}
-.quem{margin-left:auto;display:flex;align-items:center;gap:14px;font-size:15px}
-.sair{border:1px solid var(--line);background:none;border-radius:6px;min-height:40px;padding:0 14px;cursor:pointer}
-.sair:hover{border-color:var(--ink)}
-.previa{background:var(--amberbg);font-size:14px;padding-block:6px}
-.mesa{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);padding-block:28px 12px;max-width:1340px;margin:0 auto}
-.dia h1{font-size:clamp(32px,4vw,46px);margin-bottom:22px}
-h2{font-size:22px;margin:0 0 12px}
-.bloco{margin-bottom:28px}
-.pauta{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:max-content minmax(0,1fr);column-gap:22px}
-.pauta li{display:contents}
-.hora{font-weight:700;font-stretch:72%;font-size:32px;line-height:1;font-variant-numeric:tabular-nums;padding:12px 0;border-top:1px solid var(--line);white-space:nowrap}
-.evt{padding:12px 0;border-top:1px solid var(--line)}
-.evt b{display:block;font-weight:600;font-size:17px;line-height:1.3}
-.evt span{color:var(--muted);font-size:15px}
-.agora .hora{color:var(--blue)}
-.prazos{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.prazo{display:grid;grid-template-columns:10px minmax(0,1fr) auto;align-items:stretch;background:var(--panel);border-radius:4px;overflow:hidden}
-.prazo .t{background:var(--line)}
-.prazo.hoje .t{background:var(--red)}.prazo.logo .t{background:var(--amber)}
-.prazo div{padding:10px 14px}
-.prazo b{font-weight:600}
-.prazo .quando{font-weight:700;font-size:15px;white-space:nowrap;align-self:center;padding-right:14px}
-.prazo.hoje .quando{color:var(--red)}
-.diario a{display:inline-block;font-weight:600;margin-top:4px}
-.clientes{background:var(--panel);border-radius:6px;padding:20px;align-self:start}
-.busca{width:100%;min-height:46px;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:0 14px;font-size:16px;margin-bottom:12px}
-.contagem{font-size:14px;color:var(--muted);margin:0 0 6px}
-.lista{list-style:none;margin:0;padding:0;max-height:560px;overflow:auto}
-.lista a{display:grid;grid-template-columns:4px minmax(0,1fr);gap:12px;align-items:center;padding:10px 4px;border-top:1px solid var(--line);color:var(--ink);text-decoration:none}
-.lista a:hover{background:var(--bg)}
-.lista i{align-self:stretch;border-radius:2px}
-.lista small{display:block;color:var(--muted);font-size:14px}
-.guias{max-width:1340px;margin:0 auto;padding-block:12px 56px}
-.guias ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:0 28px}
-.guias a{display:block;padding:12px 0;border-top:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600}
-.guias a:hover{color:var(--blue)}
-.guias small{display:block;font-weight:400;color:var(--muted);font-size:14px}
-.vazio{color:var(--muted);margin:0;padding:12px 0;border-top:1px solid var(--line)}
-.erro{color:var(--red)}
-#aviso{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:6px;font-size:15px;max-width:calc(100% - 32px);z-index:5}
-@media(max-width:900px){.mesa{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:760px){#entrada{grid-template-columns:minmax(0,1fr);align-items:start;gap:0}.pilha{height:150px;order:-1;margin-bottom:-24px}.capa::before,.capa::after{display:none}.capa{padding-left:24px}.tarja{padding-left:24px;margin-left:-24px}}
-@media(max-width:520px){.hora{font-size:26px}.pauta{column-gap:14px}dl div{grid-template-columns:minmax(0,1fr);gap:2px}.quem span{display:none}}
-@media(prefers-reduced-motion:no-preference){.pilha g.f{transition:transform .5s}}
+
+/* painel */
+.app{max-width:980px;margin:0 auto;padding-block:14px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:6;background:var(--bg);padding-block:6px 10px;display:grid;gap:10px}
+.brand{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.brand h1{font-family:var(--display);font-weight:600;font-size:24px;margin:0;letter-spacing:-.01em}
+.hoje-data{color:var(--muted);font-size:13.5px;margin:0}
+.quem{margin-left:auto;display:flex;gap:8px;align-items:center;font-size:13.5px;color:var(--muted)}
+.chip{font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);cursor:pointer;color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip .n{font-family:var(--mono);font-size:11.5px;margin-left:4px;opacity:.8}
+.modo{font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--good-bg);color:var(--good)}
+nav{display:flex;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px;box-shadow:var(--shadow)}
+nav button{flex:1 1 0;display:grid;grid-auto-flow:column;justify-content:center;align-items:center;gap:6px;padding:9px 6px;border:0;background:none;border-radius:10px;cursor:pointer;color:var(--muted);font-size:14px;font-weight:500;position:relative}
+nav button svg{width:20px;height:20px;flex:none}
+nav button[aria-selected="true"]{background:var(--accent-soft);color:var(--accent);font-weight:600}
+nav .n{min-width:18px;padding:0 5px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-family:var(--mono);font-size:11px;line-height:17px;font-variant-numeric:tabular-nums;text-align:center}
+nav .n.zero{display:none}
+.hero{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;gap:10px;box-shadow:var(--shadow);margin:6px 0 18px}
+.hero h2{font-family:var(--display);font-weight:600;font-size:26px;line-height:1.15;margin:0;text-wrap:balance}
+.hero p{margin:0;color:var(--muted)}
+.secao{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:22px 0 8px}
+.secao h3{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0;font-weight:600}
+.secao small{color:var(--muted);font-size:13px}
+.list{display:grid;gap:10px;list-style:none;margin:0;padding:0}
+.linha{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;min-height:58px;padding:11px 14px;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:12px;color:var(--ink);text-decoration:none}
+a.linha:hover{border-color:var(--muted)}
+.linha .lt{display:grid;gap:4px}
+.linha b{font-weight:600;line-height:1.3;text-wrap:balance}
+.linha .seta{font-size:20px;color:var(--muted);line-height:1}
+.linha.of0{border-left-color:var(--of0)}.linha.of1{border-left-color:var(--of1)}.linha.of2{border-left-color:var(--of2)}
+.linha.urg{border-left-color:var(--accent)}.linha.logo{border-left-color:var(--wait)}
+.meta{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.tagc{font-size:12px;padding:1px 9px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.tagc.of0{background:var(--good-bg);color:var(--good);border-color:transparent}
+.tagc.of1{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.tagc.of2{background:var(--info-bg);color:var(--info);border-color:transparent}
+.tagc.warn{background:var(--wait-bg);color:var(--wait);border-color:transparent}
+.when{font-family:var(--mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.pauta .linha{grid-template-columns:4.6em minmax(0,1fr)}
+.hora{font-family:var(--mono);font-size:15px;font-weight:500;font-variant-numeric:tabular-nums}
+.pauta .agora{border-left-color:var(--info)}.pauta .agora .hora{color:var(--info)}
+.busca{width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:0 14px;font-size:16px}
+.filtros{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 4px}
+.cartao{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;gap:8px}
+.cartao.of0{border-left-color:var(--of0)}.cartao.of1{border-left-color:var(--of1)}.cartao.ex{border-left-color:var(--info);border-left-style:dashed}
+.cartao .title{font-weight:600;font-size:17px;line-height:1.3;margin:0;text-wrap:balance}
+.cartao p{margin:0;color:var(--muted);font-size:14px}
+.acoes{display:flex;gap:8px;flex-wrap:wrap}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:12px}
+.vazio{color:var(--muted);margin:0;padding:12px 14px;border:1px dashed var(--line);border-radius:12px;background:var(--surface-2);font-size:14.5px}
+.vazio.erro{color:var(--accent)}
+.breve{border-style:dashed;background:var(--surface-2)}
+#aviso{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;font-size:15px;max-width:calc(100% - 32px);z-index:30}
+.previa{background:var(--wait-bg);color:var(--ink);font-size:13.5px;padding:6px 12px;border-radius:10px;margin:0}
+/* visor de painel */
+#visor{position:fixed;inset:0;z-index:40;background:var(--bg);display:grid;grid-template-rows:auto minmax(0,1fr)}
+.vbar{display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 8px max(12px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line);background:var(--surface)}
+.vbar b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1 1 auto}
+#visorFrame{width:100%;height:100%;border:0;background:#fff}
+#visorCarga{display:grid;place-items:center;color:var(--muted)}
+@media (max-width:720px){
+  .app{padding-bottom:110px}
+  nav{position:fixed;z-index:20;left:max(8px,env(safe-area-inset-left,0px));right:max(8px,env(safe-area-inset-right,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+  nav button{grid-auto-flow:row;justify-items:center;gap:1px;padding:7px 2px 6px;font-size:12px}
+  nav .n{position:absolute;top:2px;left:calc(50% + 6px)}
+  .quem .nome{display:none}
+}
+@media (max-width:760px){#entrada{grid-template-columns:minmax(0,1fr);align-items:start;gap:0}.pilha{height:150px;order:-1;margin-bottom:-24px}.capa::before,.capa::after{display:none}.capa{padding-left:24px}.tarja{padding-left:24px;margin-left:-24px}}
+@media (max-width:520px){dl div{grid-template-columns:minmax(0,1fr);gap:2px}.hero h2{font-size:22px}}
 </style>
 </head>
 <body>
 
-<section id="entrada" class="pad">
+<section id="entrada">
   <div class="capa">
     <h1>Painel do escritório</h1>
     <div class="tarja">Só entra quem o escritório autorizou</div>
@@ -104,153 +144,252 @@ h2{font-size:22px;margin:0 0 12px}
       <div><dt>Entrada</dt><dd>A conta Google de cada pessoa. Ninguém usa a senha de outro.</dd></div>
       <div><dt>Arquivos</dt><dd>Continuam no Google Drive. Esta página só mostra o que você já pode abrir.</dd></div>
     </dl>
-    <button class="entrar" id="entrar">Entrar com Google</button>
+    <div class="entrar"><button class="cta" id="entrar">Entrar com Google</button><button class="cta ghost" id="apresentar">Entrar para apresentar às Dras.</button></div>
     <p class="nota" id="notaEntrada"></p>
   </div>
   <div class="pilha" aria-hidden="true"><svg id="pilha"></svg></div>
 </section>
 
-<div id="app" hidden>
-  <header class="pad">
-    <div class="marca"><i></i>Painel</div>
-    <div class="quem"><span id="nome"></span><button class="sair" id="atualizar">Atualizar</button><button class="sair" id="sair">Sair</button></div>
+<div id="app" class="app" hidden>
+  <header>
+    <div class="brand"><h1>Painel do escritório</h1><p class="hoje-data" id="hoje"></p><span class="modo" id="modo" hidden></span>
+      <span class="quem"><span class="nome" id="nome"></span><button class="chip" id="atualizar">Atualizar</button><button class="chip" id="sair">Sair</button></span></div>
+    <p class="previa" id="previa" hidden>Prévia com dados de exemplo. Nenhum cliente real aparece aqui.</p>
+    <nav role="tablist" aria-label="Seções">
+      <button role="tab" data-aba="hoje" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Hoje</span><span class="n zero" id="nHoje">0</span></button>
+      <button role="tab" data-aba="clientes" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></svg><span>Clientes</span><span class="n zero" id="nClientes">0</span></button>
+      <button role="tab" data-aba="paineis" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.5" y="4" width="7" height="7" rx="1.5"/><rect x="13.5" y="4" width="7" height="7" rx="1.5"/><rect x="3.5" y="14" width="7" height="6" rx="1.5"/><rect x="13.5" y="14" width="7" height="6" rx="1.5"/></svg><span>Painéis</span><span class="n zero" id="nPaineis">0</span></button>
+      <button role="tab" data-aba="guias" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 4.5h10.5a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M8.5 9h6M8.5 12.5h6"/></svg><span>Como fazer</span></button>
+    </nav>
   </header>
-  <p class="previa pad" id="previa" hidden>Prévia com dados de exemplo. Nenhum cliente real aparece aqui.</p>
-  <main class="mesa pad">
-    <section class="dia">
-      <h1 id="hoje"></h1>
-      <div class="bloco"><h2>Prazos</h2><ul class="prazos" id="prazos"></ul></div>
-      <div class="bloco"><h2>Agenda</h2><ul class="pauta" id="agenda"></ul></div>
-      <div class="bloco diario"><h2>Diário de publicações</h2><div id="diario"></div></div>
+
+  <main>
+    <section id="aba-hoje">
+      <div class="hero"><h2 id="heroTitulo"></h2><p id="heroResumo">Carregando o dia…</p></div>
+      <div class="secao"><h3>Prazos</h3><small id="prazosDia"></small></div>
+      <ul class="list" id="prazos"></ul>
+      <div id="blocoAgenda"><div class="secao"><h3>Agenda de hoje</h3></div><ul class="list pauta" id="agenda"></ul></div>
+      <div id="blocoDiario"><div class="secao"><h3>Diário de publicações</h3></div><ul class="list" id="diario"></ul></div>
     </section>
-    <aside class="clientes">
-      <h2>Pastas dos clientes</h2>
+
+    <section id="aba-clientes" hidden>
+      <div class="secao"><h3>Pastas dos clientes</h3><small id="contagem"></small></div>
       <input class="busca" id="busca" type="search" placeholder="Buscar pelo nome" aria-label="Buscar cliente">
-      <p class="contagem" id="contagem"></p>
-      <ul class="lista" id="lista"></ul>
-    </aside>
+      <div class="filtros" id="filtros"></div>
+      <ul class="list" id="lista"></ul>
+    </section>
+
+    <section id="aba-paineis" hidden>
+      <div class="hero"><h2>Os painéis do escritório num lugar só</h2><p>Painel de revisão de peça, de provas e de jurados. Abre aqui mesmo, sem baixar nada.</p></div>
+      <div class="secao"><h3>Dos casos</h3><small id="paineisConta"></small></div>
+      <div class="grade" id="paineis"></div>
+      <div class="secao"><h3>Para conhecer</h3></div>
+      <div class="grade" id="exemplos"></div>
+    </section>
+
+    <section id="aba-guias" hidden>
+      <div class="secao"><h3>Como fazer</h3></div>
+      <ul class="list" id="guias"></ul>
+    </section>
   </main>
-  <section class="guias pad">
-    <h2>Como fazer</h2>
-    <ul id="guias"></ul>
-  </section>
+</div>
+
+<div id="visor" role="dialog" aria-modal="true" aria-labelledby="visorTitulo" hidden>
+  <div class="vbar"><b id="visorTitulo"></b><a class="cta ghost mini" id="visorDrive" target="_blank" rel="noopener" hidden>Abrir no Drive</a><button class="cta mini" id="visorFechar">Fechar</button></div>
+  <div id="visorCarga">Abrindo o painel…</div>
+  <iframe id="visorFrame" title="Painel" sandbox="allow-scripts allow-downloads allow-modals allow-popups allow-popups-to-escape-sandbox allow-forms" referrerpolicy="no-referrer" hidden></iframe>
 </div>
 <div id="aviso" role="status" hidden></div>
 
 <script>
 {
 /* Configuração do site no ar. Sem clientId, a página roda em prévia, com dados de exemplo. */
-const CONFIG={clientId:'896594971326-e3pbnlljrk15gke1ln4fnn04taa917v9.apps.googleusercontent.com',pastas:{diario:'1k0vmO8G7yWce_KKZnaFByWb3aVo0XC4e',prazosDras:'1zfvWiiOxhbUrgHruk1TDetE16lmdKhgM',clientes:['1PhnSU9fasHJgpT2ZlYwF3ezLlq-8BhiS','1u2fsr0E7yUK2iMZmOKX6u9YLngwFP79s'],guias:'1Zznx0WHDJ1y9EePBO7RDRMKM7WZn9cUx'}};
+const CONFIG={clientId:'896594971326-e3pbnlljrk15gke1ln4fnn04taa917v9.apps.googleusercontent.com',pastas:{diario:'1k0vmO8G7yWce_KKZnaFByWb3aVo0XC4e',prazosDras:'1zfvWiiOxhbUrgHruk1TDetE16lmdKhgM',clientes:['1PhnSU9fasHJgpT2ZlYwF3ezLlq-8BhiS','1u2fsr0E7yUK2iMZmOKX6u9YLngwFP79s'],apresentacao:['1PhnSU9fasHJgpT2ZlYwF3ezLlq-8BhiS'],guias:'1Zznx0WHDJ1y9EePBO7RDRMKM7WZn9cUx'}};
 const PREVIA=!CONFIG.clientId;
+const EXEMPLOS=[{titulo:'Painel de revisão de peça',nota:'Peça de exemplo, sem cliente real: grifo do que mudou, comentário por trecho, OK por parágrafo e o que espera decisão.',arquivo:'exemplos/revisao-de-peca.html'}];
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DIAS=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
 const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 const hoje=new Date();hoje.setHours(0,0,0,0);
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-const dataLocal=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
-const somar=n=>{const d=new Date(hoje);d.setDate(d.getDate()+n);return iso(d)};
-const cap=s=>s[0].toUpperCase()+s.slice(1);
-const TARJAS=['var(--blue)','var(--ink)','var(--amber)','var(--red)'];
-let token=null,clientes=[];
+const cap=s=>s?s[0].toUpperCase()+s.slice(1):s;
+const frase=s=>cap(String(s).toLowerCase());
+let token=null,tokenLer=null,modo='completo',clientes=[],paineis=[],grupos=[],filtro=-1,dados={prazos:0,agenda:0};
 
-function avisar(t){const a=$('#aviso');a.textContent=t;a.hidden=false;clearTimeout(avisar.t);avisar.t=setTimeout(()=>a.hidden=true,3200)}
-function link(href,html,attrs=''){const ok=typeof href==='string'&&/^https:\/\//.test(href);return PREVIA||!ok?`<a href="#" data-previa ${attrs}>${html}</a>`:`<a href="${esc(href)}" target="_blank" rel="noopener" ${attrs}>${html}</a>`}
+function avisar(t){const a=$('#aviso');a.textContent=t;a.hidden=false;clearTimeout(avisar.t);avisar.t=setTimeout(()=>a.hidden=true,3600)}
+function link(href,html,cls=''){const ok=typeof href==='string'&&/^https:\/\//.test(href);return PREVIA||!ok?`<a href="#" data-previa class="${cls}">${html}</a>`:`<a href="${esc(href)}" target="_blank" rel="noopener" class="${cls}">${html}</a>`}
+function conta(id,n){const e=$(id);e.textContent=n;e.classList.toggle('zero',!n)}
 
 /* pilha de autos da tela de entrada */
 function pilha(){const s=$('#pilha');const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;let seed=7;const r=()=>(seed=seed*16807%2147483647)/2147483647;
-const n=Math.max(6,Math.floor(H/34)),h=H/(n+1.2),capas=['#c79f63','#d6b27a','#b88d52','#e0c08b'],tarjas=['#c8102e','#e3a400','#1d4ed8',null,null];let out='';
+const n=Math.max(6,Math.floor(H/34)),h=H/(n+1.2),capas=['#c79f63','#d6b27a','#b88d52','#e0c08b'],tarjas=['#a3262a','#c98a00','#2b4f8c',null,null];let out='';
 for(let i=0;i<n;i++){const w=W*(.62+r()*.3),x=(W-w)/2+(r()-.5)*W*.12,y=H-(i+1)*h-6,c=capas[Math.floor(r()*capas.length)],t=tarjas[Math.floor(r()*tarjas.length)];
-out+=`<g class="f"><rect x="${x+6}" y="${y+6}" width="${w}" height="${h-4}" fill="rgba(0,0,0,.22)"/><rect x="${x}" y="${y}" width="${w}" height="${h-4}" fill="${c}"/><rect x="${x}" y="${y}" width="${w}" height="3" fill="rgba(255,255,255,.35)"/><rect x="${x}" y="${y+h-8}" width="${w}" height="4" fill="rgba(0,0,0,.18)"/>`;
+out+=`<g><rect x="${x+6}" y="${y+6}" width="${w}" height="${h-4}" fill="rgba(0,0,0,.22)"/><rect x="${x}" y="${y}" width="${w}" height="${h-4}" fill="${c}"/><rect x="${x}" y="${y}" width="${w}" height="3" fill="rgba(255,255,255,.35)"/><rect x="${x}" y="${y+h-8}" width="${w}" height="4" fill="rgba(0,0,0,.18)"/>`;
 if(t)out+=`<rect x="${x+w*.7}" y="${y}" width="${Math.max(10,w*.05)}" height="${h-4}" fill="${t}"/>`;
 out+=`<rect x="${x+w*.12}" y="${y+h*.28}" width="${w*.32}" height="${h*.36}" rx="2" fill="#fbfaf6"/><rect x="${x+w*.15}" y="${y+h*.42}" width="${w*.22}" height="2" fill="#9aa1a9"/></g>`}
 s.innerHTML=out}
-const roPilha=new ResizeObserver(pilha);roPilha.observe($('#pilha'));
+new ResizeObserver(pilha).observe($('#pilha'));
 
-/* desenho do painel */
-function quando(d){const dias=Math.round((dataLocal(d)-hoje)/864e5);
-if(dias<0)return{cls:'hoje',txt:`venceu ${dataLocal(d).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}`};
-if(dias===0)return{cls:'hoje',txt:'vence hoje'};
-if(dias===1)return{cls:'logo',txt:'vence amanhã'};
-if(dias<=3)return{cls:'logo',txt:`vence ${DIAS[dataLocal(d).getDay()]}`};
-return{cls:'',txt:`vence ${dataLocal(d).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}`}}
-function desenharAgenda(evts,erro){const el=$('#agenda');if(erro){el.outerHTML=`<p class="vazio erro" id="agenda">${esc(erro)}</p>`;return}
-if(!evts.length){el.innerHTML='<li><span></span><p class="vazio">Nada na sua agenda hoje.</p></li>';return}
+/* abas */
+function aba(nome){document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.aba===nome)));
+['hoje','clientes','paineis','guias'].forEach(a=>$(`#aba-${a}`).hidden=a!==nome);window.scrollTo(0,0)}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>aba(b.dataset.aba));
+
+/* Hoje */
+function resumoHoje(){const p=dados.prazos,a=dados.agenda;const partes=[];
+partes.push(p?`${p} ${p===1?'lista de prazos':'listas de prazos'}`:'nenhuma lista de prazos aberta');
+if(modo==='completo')partes.push(a?`${a} ${a===1?'compromisso':'compromissos'} na agenda`:'agenda livre');
+$('#heroResumo').textContent=cap(partes.join(' · '))+'.';conta('#nHoje',p)}
+function desenharAgenda(evts,erro){const el=$('#agenda');if(erro){el.innerHTML=`<li class="vazio erro">${esc(erro)}</li>`;return}
+dados.agenda=evts.length;resumoHoje();
+if(!evts.length){el.innerHTML='<li class="vazio">Nada na sua agenda hoje.</li>';return}
 const agora=new Date(),hm=`${String(agora.getHours()).padStart(2,'0')}:${String(agora.getMinutes()).padStart(2,'0')}`;
 const prox=evts.findIndex(e=>/^\d/.test(e.hora)&&e.hora>=hm);
-el.innerHTML=evts.map((e,i)=>`<li class="${i===prox?'agora':''}"><span class="hora">${esc(e.hora)}</span><div class="evt"><b>${esc(e.titulo)}</b><span>${esc(e.onde||'')}</span></div></li>`).join('')}
-function desenharPrazos(ps,erro){const el=$('#prazos');if(erro){el.innerHTML=`<li class="vazio erro">${esc(erro)}</li>`;return}
-if(!ps.length){el.innerHTML='<li class="vazio erro">Os prazos não apareceram aqui. Isso não quer dizer que não há prazo: confira o DJEN e a pasta do diário.</li>';return}
-el.innerHTML=ps.slice().sort((a,b)=>a.data<b.data?-1:1).map(p=>{const q=quando(p.data);return`<li class="prazo ${q.cls}"><span class="t"></span><div><b>${esc(p.titulo)}</b><br><span class="muted">${esc(p.cliente)}</span></div><span class="quando">${esc(q.txt)}</span></li>`}).join('')}
-function desenharPrazosPdf(fs,dia,ehHoje){const el=$('#prazos');
-const aviso=ehHoje?'':`<li class="vazio">A conferência do DJEN de hoje ainda não foi gravada. Abaixo, as listas de ${esc(dia)}.</li>`;
-el.innerHTML=aviso+(fs.length?fs.map(f=>`<li class="prazo"><span class="t"></span><div>${link(f.webViewLink,`<b>${esc(f.name.replace(/\.pdf$/i,''))}</b>`)}</div><span class="quando">PDF</span></li>`).join(''):'<li class="vazio erro">A pasta do dia não tem lista de prazos. Confira o DJEN.</li>')}
-function desenharDiario(fs,msg){$('#diario').innerHTML=fs.length?fs.map(f=>link(f.link,esc(f.nome))).join('<br>'):`<p class="vazio">${esc(msg||'O diário não apareceu aqui. Confira a pasta do diário no Drive.')}</p>`}
-function desenharClientes(){const q=$('#busca').value.trim().toLowerCase();const vis=clientes.filter(c=>(c.nome+' '+(c.assunto||'')).toLowerCase().includes(q));
-$('#contagem').textContent=q?`${vis.length} de ${clientes.length} pastas`:`${clientes.length} pastas`;
-$('#lista').innerHTML=vis.length?vis.map(c=>`<li>${link(c.link,`<i style="background:${TARJAS[c.esc%TARJAS.length]}"></i><span>${esc(c.nome)}<small>${esc(c.assunto?`${c.assunto} · ${c.escritorio}`:c.escritorio)}</small></span>`)}</li>`).join(''):'<li class="vazio">Nenhuma pasta com esse nome.</li>'}
-function desenharGuias(gs){$('#guias').innerHTML=gs.length?gs.map(g=>`<li>${link(g.link,`${esc(g.nome)}<small>${esc(g.nota||'Abre no Drive')}</small>`)}</li>`).join(''):'<li class="vazio">Nenhum guia na pasta ainda.</li>'}
-function abrirPainel(u){$('#entrada').hidden=true;$('#app').hidden=false;$('#nome').textContent=u.nome;$('#hoje').textContent=`${cap(DIAS[hoje.getDay()])}, ${hoje.getDate()} de ${MESES[hoje.getMonth()]}`;
-$('#previa').hidden=!PREVIA;window.scrollTo(0,0)}
+el.innerHTML=evts.map((e,i)=>`<li class="linha${i===prox?' agora':''}"><span class="hora">${esc(e.hora)}</span><span class="lt"><b>${esc(e.titulo)}</b>${e.onde?`<span class="when">${esc(e.onde)}</span>`:''}</span></li>`).join('')}
+function desenharPrazos(fs,dia,ehHoje,erro){const el=$('#prazos');
+if(erro){el.innerHTML=`<li class="vazio erro">${esc(erro)}</li>`;$('#prazosDia').textContent='';dados.prazos=0;return resumoHoje()}
+dados.prazos=fs.length;resumoHoje();
+$('#prazosDia').textContent=dia?(ehHoje?`conferência de hoje`:`conferência de ${dia}`):'';
+const aviso=dia&&!ehHoje?`<li class="vazio">A conferência do DJEN de hoje ainda não foi gravada. Abaixo, as listas de ${esc(dia)}.</li>`:'';
+el.innerHTML=aviso+(fs.length?fs.map(f=>`<li>${link(f.webViewLink,`<span class="lt"><b>${esc(f.name.replace(/\.pdf$/i,''))}</b><span class="meta"><span class="tagc">PDF</span></span></span><span class="seta">›</span>`,'linha urg')}</li>`).join(''):'<li class="vazio erro">Os prazos não apareceram aqui. Isso não quer dizer que não há prazo: confira o DJEN e a pasta do diário.</li>')}
+function desenharDiario(fs){$('#diario').innerHTML=fs.length?fs.map(f=>`<li>${link(f.link,`<span class="lt"><b>${esc(f.nome)}</b></span><span class="seta">›</span>`,'linha')}</li>`).join(''):'<li class="vazio">O diário não apareceu aqui. Confira a pasta do diário no Drive.</li>'}
+
+/* Clientes */
+function desenharFiltros(){const el=$('#filtros');if(grupos.length<2){el.innerHTML='';return}
+el.innerHTML=[`<button class="chip" data-f="-1" aria-pressed="${filtro===-1}">Todos<span class="n">${clientes.length}</span></button>`].concat(grupos.map(g=>`<button class="chip" data-f="${g.i}" aria-pressed="${filtro===g.i}">${esc(g.nome)}<span class="n">${clientes.filter(c=>c.esc===g.i).length}</span></button>`)).join('');
+el.querySelectorAll('button').forEach(b=>b.onclick=()=>{filtro=Number(b.dataset.f);desenharFiltros();desenharClientes()})}
+function desenharClientes(){const q=$('#busca').value.trim().toLowerCase();const vis=clientes.filter(c=>(filtro===-1||c.esc===filtro)&&c.nome.toLowerCase().includes(q));
+$('#contagem').textContent=q||filtro!==-1?`${vis.length} de ${clientes.length} pastas`:`${clientes.length} pastas`;conta('#nClientes',clientes.length);
+$('#lista').innerHTML=vis.length?vis.map(c=>`<li>${link(c.link,`<span class="lt"><b>${esc(c.nome)}</b><span class="meta"><span class="tagc of${c.esc%3}">${esc(c.escritorio)}</span></span></span><span class="seta">›</span>`,`linha of${c.esc%3}`)}</li>`).join(''):'<li class="vazio">Nenhuma pasta com esse nome.</li>'}
+
+/* Painéis */
+const TIPOS={REVISAO:'Revisão de peça',PROVAS:'Provas',JURADOS:'Jurados',CASO:'Caso',AUDIENCIA:'Audiência',PLENARIO:'Plenário'};
+function lerNome(nome,pasta){const base=nome.replace(/\.html?$/i,'');const seg=base.split(/\s+-\s+/);
+const iP=seg.findIndex(s=>/PAINEL/i.test(s));const pS=iP>=0?seg[iP]:'';
+const tm=/PAINEL\s+(?:D[OAE]S?\s+)?([A-ZÀ-Úa-zà-ú]+)/i.exec(pS);const chave=tm?tm[1].toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g,''):'';
+const vm=/\bv(\d+)\b/i.exec(pS)||/\bv(\d+)\b/i.exec(base);const dm=/(\d{2})\.(\d{2})\.(\d{4})/.exec(base);
+const cli=(pasta||'').split(/\s+-\s+/)[0].trim().toUpperCase();
+const resto=seg.filter((s,i)=>i!==iP&&!/^\d{2}\.\d{2}\.\d{4}$/.test(s.trim())&&!/^v\d+$/i.test(s.trim())&&s.trim().toUpperCase()!==cli);
+return{tipo:TIPOS[chave]||(chave?frase(chave):'Painel'),titulo:resto.length?resto.map(s=>/^C-\d+$/i.test(s.trim())?s.trim().toUpperCase():frase(s.trim())).join(' · '):'Painel',versao:vm?Number(vm[1]):0,data:dm?`${dm[1]}/${dm[2]}`:''}}
+function desenharPaineis(erro){const el=$('#paineis');conta('#nPaineis',paineis.length);
+if(erro){el.innerHTML=`<p class="vazio erro">${esc(erro)}</p>`;$('#paineisConta').textContent='';return}
+$('#paineisConta').textContent=paineis.length?`${paineis.length} ${paineis.length===1?'painel':'painéis'}`:'';
+el.innerHTML=paineis.length?paineis.map((p,k)=>`<article class="cartao of${p.esc%3}"><div class="meta"><span class="tagc of${p.esc%3}">${esc(p.tipo)}</span>${p.versao?`<span class="when">v${p.versao}</span>`:''}${p.data?`<span class="when">${esc(p.data)}</span>`:''}</div><h4 class="title">${esc(p.titulo)}</h4><p>${esc(p.cliente)}${p.anteriores?` · ${p.anteriores} ${p.anteriores===1?'versão anterior':'versões anteriores'} na pasta`:''}</p><div class="acoes"><button class="cta mini" data-abrir="${k}">Abrir aqui</button>${link(p.link,'Abrir no Drive','cta ghost mini')}</div></article>`).join(''):'<p class="vazio">Nenhum painel nas pastas dos clientes ainda. Quando um painel for salvo na pasta do cliente, ele aparece aqui.</p>';
+el.querySelectorAll('[data-abrir]').forEach(b=>b.onclick=()=>abrirPainelDrive(paineis[Number(b.dataset.abrir)]))}
+function desenharExemplos(){$('#exemplos').innerHTML=EXEMPLOS.map((e,k)=>`<article class="cartao ex"><div class="meta"><span class="tagc of2">Exemplo</span></div><h4 class="title">${esc(e.titulo)}</h4><p>${esc(e.nota)}</p><div class="acoes"><button class="cta mini" data-ex="${k}">Abrir aqui</button></div></article>`).join('')
++`<article class="cartao breve"><div class="meta"><span class="tagc warn">Próxima fase</span></div><h4 class="title">Pedir um painel novo</h4><p>Painel do caso e de revisão de peça criados daqui, para cada advogada. Vem quando o trabalho das Dras. tiver a conta própria da sociedade.</p></article>`;
+$('#exemplos').querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>abrirVisor(EXEMPLOS[Number(b.dataset.ex)].titulo,{src:EXEMPLOS[Number(b.dataset.ex)].arquivo}))}
+
+/* visor: o painel roda numa moldura isolada, sem acesso a esta página nem ao login */
+const SHIM='<script>(function(){try{window.localStorage.getItem("_")}catch(e){var m={};var s={getItem:function(k){return Object.prototype.hasOwnProperty.call(m,k)?m[k]:null},setItem:function(k,v){m[k]=String(v)},removeItem:function(k){delete m[k]},clear:function(){m={}},key:function(i){return Object.keys(m)[i]||null},get length(){return Object.keys(m).length}};try{Object.defineProperty(window,"localStorage",{value:s,configurable:true})}catch(_){}}})();<\/script>';
+function comShim(html){const m=/<head[^>]*>/i.exec(html);if(m)return html.slice(0,m.index+m[0].length)+SHIM+html.slice(m.index+m[0].length);const h=/<html[^>]*>/i.exec(html);if(h)return html.slice(0,h.index+h[0].length)+SHIM+html.slice(h.index+h[0].length);return SHIM+html}
+function abrirVisor(titulo,{src,html,drive}){const f=$('#visorFrame');$('#visorTitulo').textContent=titulo;const d=$('#visorDrive');
+if(drive&&/^https:\/\//.test(drive)&&!PREVIA){d.href=drive;d.hidden=false}else d.hidden=true;
+$('#visor').hidden=false;document.body.style.overflow='hidden';
+if(src||html){$('#visorCarga').hidden=true;f.hidden=false;if(src){f.removeAttribute('srcdoc');f.src=src}else{f.removeAttribute('src');f.srcdoc=comShim(html)}}
+else{f.hidden=true;$('#visorCarga').hidden=false;$('#visorCarga').textContent='Abrindo o painel…'}
+$('#visorFechar').focus()}
+function fecharVisor(){const f=$('#visorFrame');$('#visor').hidden=true;document.body.style.overflow='';f.removeAttribute('srcdoc');f.src='about:blank';f.hidden=true}
+$('#visorFechar').onclick=fecharVisor;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#visor').hidden)fecharVisor()});
 
 /* prévia: dados de exemplo */
-function previa(){abrirPainel({nome:'Rafael Gomes'});
-desenharAgenda([{hora:'08:30',titulo:'Conferir publicações do DJEN',onde:'Diário de publicações'},{hora:'09:30',titulo:'Audiência de instrução, Cliente C',onde:'Fórum de Varginha'},{hora:'13:30',titulo:'Atendimento, Cliente F',onde:'Escritório'},{hora:'16:00',titulo:'Reunião da equipe',onde:'Sala 101'},{hora:'20:05',titulo:'Exportar processo no SEEU',onde:'Janela das 20h às 24h'}]);
-desenharPrazos([{data:somar(0),titulo:'Memoriais',cliente:'Cliente A, ação penal'},{data:somar(1),titulo:'Resposta à acusação',cliente:'Cliente D, ação penal'},{data:somar(3),titulo:'Pedido de progressão de regime',cliente:'Cliente B, execução penal'},{data:somar(9),titulo:'Contrarrazões de apelação',cliente:'Cliente E, apelação criminal'}]);
-desenharDiario([{nome:'Diário de hoje: publicações e atos',link:''},{nome:'Diário de ontem',link:''}]);
-const ex=[['Cliente A','Ação penal, tráfico'],['Cliente B','Execução penal'],['Cliente C','Ação penal, roubo'],['Cliente D','Ação penal, receptação'],['Cliente E','Apelação criminal'],['Cliente F','Inquérito policial'],['Cliente G','Tribunal do júri'],['Cliente H','Medida protetiva'],['Cliente I','Execução penal'],['Cliente J','Habeas corpus'],['Cliente K','Ação penal, estelionato'],['Cliente L','Tribunal do júri']];
-clientes=ex.map((c,i)=>({nome:c[0],assunto:c[1],escritorio:i%3===2?'Escritório do Dr.':'Sociedade das Dras.',esc:i%3===2?1:0,link:''}));desenharClientes();
-desenharGuias([{nome:'Baixar os autos no PJe'},{nome:'Exportar o processo no SEEU',nota:'Só das 20h às 24h'},{nome:'Conferir publicações no DJEN'},{nome:'Protocolar petição no PJe'},{nome:'Pedir minuta ao SEIA'},{nome:'Guardar documento na pasta do cliente'}])}
+function abrirApp(nome){$('#entrada').hidden=true;$('#app').hidden=false;$('#nome').textContent=nome;
+const t=`${cap(DIAS[hoje.getDay()])}, ${hoje.getDate()} de ${MESES[hoje.getMonth()]}`;$('#hoje').textContent=t;$('#heroTitulo').textContent=t;
+$('#previa').hidden=!PREVIA;$('#blocoAgenda').hidden=modo!=='completo';$('#blocoDiario').hidden=modo!=='completo';
+$('#modo').hidden=modo==='completo';desenharExemplos();aba('hoje')}
+function previa(){abrirApp('Rafael Gomes');
+const nomes=modo==='completo'?['Sociedade das Dras.','Escritório do Dr.']:['Sociedade das Dras.'];grupos=nomes.map((n,i)=>({i,nome:n}));
+if(modo!=='completo')$('#modo').textContent=`Apresentação: só ${nomes[0]}`;
+if(modo==='completo')desenharAgenda([{hora:'08:30',titulo:'Conferir publicações do DJEN',onde:'Diário de publicações'},{hora:'10:00',titulo:'Reunião com as Dras.',onde:'Escritório'},{hora:'20:05',titulo:'Exportar processo no SEEU',onde:'Janela das 20h às 24h'}]);
+const ps=modo==='completo'?['PRAZOS DO ESCRITÓRIO - 09.12.2026','PRAZOS DR - 09.12.2026','PRAZOS DRA A - 09.12.2026','PRAZOS DRA B - 09.12.2026']:['PRAZOS DRA A - 09.12.2026','PRAZOS DRA B - 09.12.2026'];
+desenharPrazos(ps.map(n=>({name:n+'.pdf',webViewLink:''})),'09.12.2026',false);
+desenharDiario([{nome:'Diário do dia - 09.12.2026',link:''},{nome:'Atos publicados - 09.12.2026',link:''}]);
+const ex=[['CLIENTE A - ACAO PENAL',0],['CLIENTE B - EXECUCAO PENAL',0],['CLIENTE C - TRIBUNAL DO JURI',0],['CLIENTE D - BANCARIO',1],['CLIENTE E - APELACAO',1]];
+clientes=ex.filter(c=>c[1]<grupos.length).map(c=>({nome:c[0],escritorio:grupos[c[1]].nome,esc:c[1],link:''}));filtro=-1;desenharFiltros();desenharClientes();
+paineis=[{tipo:'Provas',titulo:'C-000 · Identidade',cliente:'CLIENTE B - EXECUCAO PENAL',versao:0,data:'09/12',esc:0,anteriores:0,link:''},{tipo:'Revisão de peça',titulo:'Resposta a acusacao',cliente:'CLIENTE D - BANCARIO',versao:4,data:'11/12',esc:1,anteriores:1,link:''}].filter(p=>p.esc<grupos.length);desenharPaineis();
+desenharGuias([{nome:'Baixar os autos no PJe'},{nome:'Exportar o processo no SEEU',nota:'Só das 20h às 24h'},{nome:'Conferir publicações no DJEN'}])}
+function desenharGuias(gs){$('#guias').innerHTML=gs.length?gs.map(g=>`<li>${link(g.link,`<span class="lt"><b>${esc(g.nome)}</b><span class="when">${esc(g.nota||'Abre no Drive')}</span></span><span class="seta">›</span>`,'linha')}</li>`).join(''):'<li class="vazio">Nenhum guia na pasta ainda.</li>'}
 
 /* site no ar: login Google e leitura do Drive e da Agenda, só no navegador de quem entrou */
-/* Escopo mais estreito que serve: só nomes e links do Drive (não lê o conteúdo dos arquivos) e só os eventos da Agenda. */
-const E_DRIVE='https://www.googleapis.com/auth/drive.metadata.readonly',E_AGENDA='https://www.googleapis.com/auth/calendar.events.readonly';
+/* Na entrada, o escopo mais estreito que serve: só nomes e links do Drive e só os eventos da Agenda.
+   Ler o conteúdo de um arquivo (para abrir um painel aqui) é pedido à parte, só quando alguém clica em "Abrir aqui". */
+const E_DRIVE='https://www.googleapis.com/auth/drive.metadata.readonly',E_AGENDA='https://www.googleapis.com/auth/calendar.events.readonly',E_LER='https://www.googleapis.com/auth/drive.readonly';
 const ESCOPOS=`openid email profile ${E_DRIVE} ${E_AGENDA}`;
-async function api(url){const r=await fetch(url,{headers:{Authorization:`Bearer ${token}`}});if(!r.ok)throw new Error(`erro ${r.status}`);return r.json()}
+async function api(url,tk=token){const r=await fetch(url,{headers:{Authorization:`Bearer ${tk}`}});if(!r.ok)throw new Error(`erro ${r.status}`);return r}
+const J=async(u)=>(await api(u)).json();
 const D='https://www.googleapis.com/drive/v3/files';
-async function listaTudo(q){let out=[],pt='';do{const j=await api(`${D}?q=${encodeURIComponent(q+' and trashed=false')}&orderBy=name&pageSize=200&fields=nextPageToken,files(id,name,mimeType,webViewLink)&supportsAllDrives=true&includeItemsFromAllDrives=true${pt?`&pageToken=${encodeURIComponent(pt)}`:''}`);out=out.concat(j.files||[]);pt=j.nextPageToken||''}while(pt);return out}
+async function listaTudo(q,campos='id,name,mimeType,webViewLink'){let out=[],pt='';do{const j=await J(`${D}?q=${encodeURIComponent(q+' and trashed=false')}&orderBy=name&pageSize=200&fields=nextPageToken,files(${campos})&supportsAllDrives=true&includeItemsFromAllDrives=true${pt?`&pageToken=${encodeURIComponent(pt)}`:''}`);out=out.concat(j.files||[]);pt=j.nextPageToken||''}while(pt);return out}
 const PASTA="mimeType='application/vnd.google-apps.folder'";
-async function carregar(){const eu=await api('https://www.googleapis.com/oauth2/v3/userinfo');
-abrirPainel({nome:eu.name||eu.email});
-const ini=new Date(hoje),fim=new Date(hoje);fim.setDate(fim.getDate()+1);
-api(`https://www.googleapis.com/calendar/v3/calendars/primary/events?singleEvents=true&orderBy=startTime&timeMin=${ini.toISOString()}&timeMax=${fim.toISOString()}`)
+const chaveDia=n=>{const x=/^(\d{2})\.(\d{2})\.(\d{4})$/.exec(n.trim());return x?x[3]+x[2]+x[1]:''};
+async function diasDe(raiz){const meses=(await listaTudo(`'${raiz}' in parents and ${PASTA}`)).filter(f=>/^\d{4}-\d{2}\b/.test(f.name.trim())).sort((a,b)=>b.name.trim().localeCompare(a.name.trim()));
+let dias=[];for(const m of meses.slice(0,2)){dias=dias.concat((await listaTudo(`'${m.id}' in parents and ${PASTA}`)).filter(f=>chaveDia(f.name)))}
+return dias.sort((a,b)=>chaveDia(b.name).localeCompare(chaveDia(a.name)))}
+/* Diário: pasta do mês ("2026-12 DEZEMBRO") > pasta do dia ("09.12.2026") > PDFs da conferência do DJEN.
+   Busca o dia mais recente que tem lista de prazos. Na apresentação, só as listas das Dras. */
+const ehPrazo=n=>modo==='completo'?/^prazos/i.test(n):/^prazos\s+dras?\b/i.test(n);
+async function carregarDiario(){let dias=[],soPrazos=false;
+try{dias=await diasDe(CONFIG.pastas.diario)}catch(e){dias=[]}
+if(!dias.length&&CONFIG.pastas.prazosDras){try{dias=await diasDe(CONFIG.pastas.prazosDras);soPrazos=true}catch(e){dias=[]}}
+if(!dias.length){if(modo==='completo')desenharDiario([]);return desenharPrazos([],'',false)}
+let escolhido=null,fsDia=[];for(const d of dias.slice(0,7)){const fs=await listaTudo(`'${d.id}' in parents`);if(!escolhido){escolhido=d;fsDia=fs}if(fs.some(f=>ehPrazo(f.name))){escolhido=d;fsDia=fs;break}}
+const ehHoje=chaveDia(escolhido.name)===iso(hoje).replace(/-/g,'');
+if(modo==='completo'&&!soPrazos){const d0=dias[0];const fs0=d0.id===escolhido.id?fsDia:await listaTudo(`'${d0.id}' in parents`);desenharDiario(fs0.filter(f=>!/^prazos/i.test(f.name)).map(f=>({nome:f.name.replace(/\.pdf$/i,''),link:f.webViewLink})))}
+desenharPrazos(fsDia.filter(f=>ehPrazo(f.name)),escolhido.name,ehHoje)}
+const pais=new Map();
+async function infoPasta(id){if(!pais.has(id))pais.set(id,J(`${D}/${id}?fields=id,name,parents&supportsAllDrives=true`).catch(()=>null));return pais.get(id)}
+async function grupoDoArquivo(f){let cur=(f.parents||[])[0],abaixo=null;for(let n=0;n<6&&cur;n++){const gi=grupos.findIndex(g=>g.id===cur);if(gi>=0)return abaixo?{g:grupos[gi],cliente:abaixo}:null;const p=await infoPasta(cur);if(!p)return null;abaixo=p;cur=(p.parents||[])[0]}return null}
+async function carregarPaineis(){const fs=await listaTudo("mimeType='text/html' and name contains 'PAINEL'",'id,name,parents,modifiedTime,webViewLink');
+const lidos=[];for(const f of fs){const g=await grupoDoArquivo(f);if(!g)continue;const n=lerNome(f.name,g.cliente.name);lidos.push(Object.assign(n,{id:f.id,cliente:g.cliente.name,pastaId:g.cliente.id,esc:g.g.i,link:f.webViewLink,mod:f.modifiedTime||''}))}
+const porChave=new Map();for(const p of lidos){const k=`${p.pastaId}|${p.tipo}|${p.titulo}`;const a=porChave.get(k);if(!a){porChave.set(k,Object.assign(p,{anteriores:0}));continue}
+const novo=(p.versao-a.versao)||(p.mod>a.mod?1:-1);if(novo>0){porChave.set(k,Object.assign(p,{anteriores:a.anteriores+1}))}else a.anteriores++}
+paineis=[...porChave.values()].sort((a,b)=>b.mod.localeCompare(a.mod));desenharPaineis()}
+async function carregar(){const eu=await J('https://www.googleapis.com/oauth2/v3/userinfo');
+abrirApp(eu.name||eu.email);
+const ids=modo==='completo'?CONFIG.pastas.clientes:CONFIG.pastas.apresentacao;
+grupos=await Promise.all(ids.map(async(id,i)=>{let nome='';try{nome=(await J(`${D}/${id}?fields=name&supportsAllDrives=true`)).name.replace(/^clientes\s*-\s*/i,'')}catch(e){}return{id,i,nome:nome||`Grupo ${i+1}`}}));
+if(modo!=='completo')$('#modo').textContent=`Apresentação: só ${grupos.map(g=>g.nome).join(', ')}`;
+if(modo==='completo'){const ini=new Date(hoje),fim=new Date(hoje);fim.setDate(fim.getDate()+1);
+J(`https://www.googleapis.com/calendar/v3/calendars/primary/events?singleEvents=true&orderBy=startTime&timeMin=${ini.toISOString()}&timeMax=${fim.toISOString()}`)
  .then(j=>desenharAgenda((j.items||[]).map(e=>({hora:e.start.dateTime?new Date(e.start.dateTime).toTimeString().slice(0,5):'Dia',titulo:e.summary||'(sem título)',onde:e.location||''}))))
- .catch(e=>desenharAgenda([],`A agenda não carregou (${e.message}). Saia e entre de novo.`));
-if(CONFIG.pastas.diario){(async()=>{
- /* Diário: pasta do mês (ex.: "2026-12 DEZEMBRO") > pasta do dia (ex.: "09.12.2026") > PDFs da conferência do DJEN.
-    Quem não vê a pasta do diário (as Dras.) lê a pasta só com os prazos delas, na mesma estrutura. */
- const chave=n=>{const x=/^(\d{2})\.(\d{2})\.(\d{4})$/.exec(n.trim());return x?x[3]+x[2]+x[1]:''};
- async function ultimoDia(raiz){const meses=(await listaTudo(`'${raiz}' in parents and ${PASTA}`)).filter(f=>/^\d{4}-\d{2}\b/.test(f.name.trim())).sort((a,b)=>b.name.trim().localeCompare(a.name.trim()));
-  if(!meses.length)return null;let dias=[];for(const m of meses.slice(0,2)){dias=(await listaTudo(`'${m.id}' in parents and ${PASTA}`)).filter(f=>chave(f.name)).sort((a,b)=>chave(b.name).localeCompare(chave(a.name)));if(dias.length)break}
-  return dias.length?dias[0]:false}
- let dia=await ultimoDia(CONFIG.pastas.diario).catch(()=>null),soPrazos=false;
- if(dia===null&&CONFIG.pastas.prazosDras){dia=await ultimoDia(CONFIG.pastas.prazosDras);soPrazos=true}
- if(!dia){desenharDiario([]);return desenharPrazos([])}
- const ehHoje=chave(dia.name)===iso(hoje).replace(/-/g,''),fs=await listaTudo(`'${dia.id}' in parents`);
- if(soPrazos)desenharDiario([],'O diário completo fica com o Dr. Rafael. Aqui aparecem os prazos de vocês.');
- else desenharDiario(fs.filter(f=>!/^prazos/i.test(f.name)).map(f=>({nome:f.name.replace(/\.pdf$/i,''),link:f.webViewLink})));
- desenharPrazosPdf(fs.filter(f=>/^prazos/i.test(f.name)),dia.name,ehHoje)})()
- .catch(e=>{desenharDiario([]);desenharPrazos([],`Os prazos não carregaram (${e.message}).`)})}
-const grupos=await Promise.all(CONFIG.pastas.clientes.map(async(id,i)=>{let nome='';try{nome=(await api(`${D}/${id}?fields=name&supportsAllDrives=true`)).name.replace(/^clientes\s*-\s*/i,'')}catch(e){}
-try{const fs=await listaTudo(`'${id}' in parents and ${PASTA}`);return{itens:fs.map(f=>({nome:f.name,escritorio:nome||`Grupo ${i+1}`,esc:i,link:f.webViewLink}))}}catch(e){return{itens:[],erro:e.message}}}));
-clientes=grupos.flatMap(g=>g.itens).sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));desenharClientes();
-const falhas=grupos.filter(g=>g.erro).length;if(falhas)avisar(`${falhas===1?'Uma pasta de clientes não abriu':`${falhas} pastas de clientes não abriram`}. A lista pode estar incompleta.`);
+ .catch(e=>desenharAgenda([],`A agenda não carregou (${e.message}). Saia e entre de novo.`))}
+if(CONFIG.pastas.diario)carregarDiario().catch(e=>{if(modo==='completo')desenharDiario([]);desenharPrazos([],'',false,`Os prazos não carregaram (${e.message}).`)});
+const listas=await Promise.all(grupos.map(async g=>{try{const fs=await listaTudo(`'${g.id}' in parents and ${PASTA}`);return{itens:fs.map(f=>({nome:f.name,escritorio:g.nome,esc:g.i,link:f.webViewLink}))}}catch(e){return{itens:[],erro:e.message}}}));
+clientes=listas.flatMap(l=>l.itens).sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));filtro=-1;desenharFiltros();desenharClientes();
+const falhas=listas.filter(l=>l.erro).length;if(falhas)avisar(`${falhas===1?'Uma pasta de clientes não abriu':`${falhas} pastas de clientes não abriram`}. A lista pode estar incompleta.`);
+carregarPaineis().catch(e=>{paineis=[];desenharPaineis(`Os painéis não carregaram (${e.message}).`)});
 if(CONFIG.pastas.guias)listaTudo(`'${CONFIG.pastas.guias}' in parents`).then(fs=>desenharGuias(fs.map(f=>({nome:f.name,link:f.webViewLink})))).catch(()=>desenharGuias([]))}
-let cliente=null;
+
+let cliente=null,clienteLer=null,pendente=null;
 function gis(){return new Promise((ok,falha)=>{if(window.google?.accounts)return ok();const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=ok;s.onerror=()=>falha(new Error('O login do Google não carregou.'));document.head.appendChild(s)})}
-async function entrar(){if(PREVIA)return previa();try{await gis();
-cliente=cliente||google.accounts.oauth2.initTokenClient({client_id:CONFIG.clientId,scope:ESCOPOS,callback:r=>{if(r.error){$('#notaEntrada').textContent='O Google não liberou a entrada. Confira se o seu e-mail está na lista do escritório.';return}
+async function lerPainel(p){$('#visorCarga').textContent='Abrindo o painel…';
+try{const r=await api(`${D}/${encodeURIComponent(p.id)}?alt=media&supportsAllDrives=true`,tokenLer);const html=await r.text();if($('#visor').hidden)return;abrirVisor(`${p.tipo} · ${p.titulo}`,{html,drive:p.link})}
+catch(e){if(/erro 40[13]/.test(e.message))tokenLer=null;$('#visorCarga').textContent=`O painel não abriu (${e.message}). Use "Abrir no Drive".`}}
+function abrirPainelDrive(p){abrirVisor(`${p.tipo} · ${p.titulo}`,{drive:p.link});
+if(PREVIA){$('#visorCarga').textContent='Na prévia, os painéis dos casos não abrem. No site no ar, o painel abre aqui.';return}
+if(tokenLer)return lerPainel(p);
+if(!clienteLer){$('#visorCarga').textContent='O login do Google ainda não carregou. Tente de novo.';return}
+pendente=p;$('#visorCarga').textContent='Na janela do Google, permita ler os arquivos do Drive para abrir o painel aqui.';
+clienteLer.requestAccessToken()}
+function iniciarLeitor(){clienteLer=google.accounts.oauth2.initTokenClient({client_id:CONFIG.clientId,scope:E_LER,include_granted_scopes:true,
+ callback:r=>{const p=pendente;pendente=null;if(r.error||!google.accounts.oauth2.hasGrantedAllScopes(r,E_LER)){$('#visorCarga').textContent='Sem a permissão de leitura, o painel abre só no Drive. Use "Abrir no Drive".';return}
+ tokenLer=r.access_token;if(p)lerPainel(p)},
+ error_callback:()=>{pendente=null;$('#visorCarga').textContent='A janela do Google fechou. Use "Abrir no Drive" ou tente de novo.'}})}
+async function entrar(m){modo=m;if(PREVIA)return previa();try{await gis();
+cliente=google.accounts.oauth2.initTokenClient({client_id:CONFIG.clientId,scope:ESCOPOS,callback:r=>{if(r.error){$('#notaEntrada').textContent='O Google não liberou a entrada. Confira se o seu e-mail está na lista do escritório.';return}
 if(!google.accounts.oauth2.hasGrantedAllScopes(r,E_DRIVE,E_AGENDA)){$('#notaEntrada').textContent='Na tela do Google, marque as duas caixas (Drive e Agenda) e entre de novo.';google.accounts.oauth2.revoke(r.access_token,()=>{});return}
-token=r.access_token;carregar().catch(e=>avisar(`Não consegui abrir o painel (${e.message}).`))}});
+token=r.access_token;iniciarLeitor();carregar().catch(e=>avisar(`Não consegui abrir o painel (${e.message}).`))}});
 cliente.requestAccessToken()}catch(e){$('#notaEntrada').textContent=e.message}}
 
-$('#entrar').onclick=entrar;
+$('#entrar').onclick=()=>entrar('completo');
+$('#apresentar').onclick=()=>entrar('apresentacao');
 $('#busca').oninput=desenharClientes;
 /* Sair descarta o acesso desta página e recarrega, sem revogar a permissão no Google: assim a tela de permissão não volta a cada entrada (achado C2, risco aceito pelo CEO em 11/12, cartão H39). */
-$('#sair').onclick=()=>{token=null;location.reload()};
+$('#sair').onclick=()=>{token=null;tokenLer=null;location.reload()};
 $('#atualizar').onclick=()=>{if(PREVIA)return previa();carregar().catch(e=>avisar(`Não consegui atualizar (${e.message}).`))};
 document.addEventListener('click',e=>{const a=e.target.closest('a[data-previa]');if(a){e.preventDefault();avisar('No site no ar, isto abre no Google Drive.')}});
-$('#notaEntrada').textContent=PREVIA?'Prévia: ao entrar, você vê o painel com dados de exemplo, sem cliente real.':'';
+$('#notaEntrada').textContent=PREVIA?'Prévia: ao entrar, você vê o painel com dados de exemplo, sem cliente real.':'"Entrar para apresentar" mostra só a pasta da sociedade das Dras.: sem a sua agenda, os seus clientes e os seus prazos.';
 }
 </script>
 </body>

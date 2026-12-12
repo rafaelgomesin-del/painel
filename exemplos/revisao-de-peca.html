@@ -1,0 +1,793 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Resposta à acusação (exemplo, sem cliente real)</title><style>
+:root{--bg:#f4f2ec;--paper:#fff;--ink:#1d1d1f;--muted:#66666c;--line:#dcd8cf;--acc:#1f3a5f;
+--prop:#fff6cf;--propb:#e0b800;--okb:#5aa65a;--ins:#d9f5dd;--insb:#2e8b57;--del:#fde2e2;--delc:#b23b3b;
+--chg:#3d6fd1;--new:#2e8b57;--mark:#ffd84d;--note:#f3f1ea;--pop:#fffdf5;
+--sai:#ffc9e3;--saib:#c2185b;--ent:#cfe3ff;--entb:#1d4ed8;--avbg:#fff0f7}
+@media (prefers-color-scheme: dark){:root{--bg:#1b1b1d;--paper:#242427;--ink:#ececee;--muted:#a3a3aa;--line:#3a3a3f;--acc:#9fc2ff;
+--prop:#3d3510;--propb:#c9a300;--okb:#5aa65a;--ins:#173d24;--insb:#6fd39a;--del:#4a1f1f;--delc:#ff9b9b;--chg:#8fb2ff;--new:#6fd39a;--mark:#7a6500;--note:#2c2c30;--pop:#2a2a2e;
+--sai:#6b1f45;--saib:#ff8fc0;--ent:#1e3a6b;--entb:#9cc2ff;--avbg:#3a2230}}
+.fig{margin:12px 0 18px}.fig img{width:100%;height:auto;display:block;border:1px solid var(--line)}.fig figcaption{font-size:13.5px;line-height:1.4;color:var(--muted);margin-top:6px}.qdw{overflow-x:auto;margin:10px 0 18px}.qd{border-collapse:collapse;width:100%;font-size:14px;line-height:1.35}.qd th,.qd td{border:1px solid var(--line);padding:6px 8px;vertical-align:top}.qd th{background:var(--note);text-align:left}.qd td:not(:first-child){white-space:nowrap}*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.62 Georgia,'Times New Roman',serif}
+.ui{font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
+.top{position:sticky;top:0;z-index:20;background:var(--acc);color:#fff;padding:8px 14px}
+@media (prefers-color-scheme: dark){.top{background:#14243b}}
+.top .row{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font:13px/1.4 system-ui,sans-serif}
+.top b{font-weight:600}.top .sp{flex:1}
+.top button,.top select{font:12px system-ui,sans-serif;padding:4px 9px;border-radius:6px;border:1px solid rgba(255,255,255,.55);background:transparent;color:#fff;cursor:pointer}
+.top select option{color:#000}.top .tg{display:none}
+.top button.on{background:#fff;color:#1f3a5f}
+.wrap{max-width:860px;margin:0 auto;padding:14px 16px 120px}
+.help{font:13px/1.55 system-ui,sans-serif;color:var(--muted);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:0 0 12px}
+.help b{color:var(--ink)}
+.sum{font:13px/1.6 system-ui,sans-serif;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:0 0 12px}
+.sum a{color:var(--chg);text-decoration:none;margin-right:6px;white-space:nowrap}
+.legend span{display:inline-block;padding:0 7px;border-radius:4px;margin:2px 6px 2px 0;border:1px solid var(--line)}
+.idx{font:14px/1.6 system-ui,sans-serif;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin-bottom:14px}
+.idx .st{font-size:12px;color:var(--muted)}
+.paper{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:26px 30px}
+.hdr{text-align:justify;font-weight:bold;margin:0 0 4px}.meta.dir{display:flex;justify-content:space-between}.meta.dir b{font-weight:bold}.meta.dir.caixa b{border:1px solid #000;padding:0 4px}.meta{margin:2px 0}.meta.ass{text-align:center;font-weight:bold}
+h2{font-size:17px;margin:26px 0 10px;letter-spacing:.02em}
+h3{font-size:15px;margin:20px 0 8px}
+.blk{position:relative;margin:0 0 14px;border-radius:8px;padding:8px 10px 6px 54px;border-left:4px solid transparent;scroll-margin-top:90px}
+.blk.prop{background:var(--prop)}
+.blk.okd{background:transparent;outline:1px solid var(--okb)}
+.blk.chg{border-left-color:var(--chg)}.blk.new{border-left-color:var(--new)}
+.blk.focus{box-shadow:0 0 0 3px var(--chg)}
+.gut{position:absolute;left:6px;top:8px;width:44px;display:flex;flex-direction:column;gap:4px;align-items:flex-start;font:12px/1.3 system-ui,sans-serif}
+.pn{color:var(--muted);font-weight:600}
+.chip{font:11px/1 system-ui,sans-serif;padding:3px 5px;border-radius:4px;cursor:pointer;border:0;color:#fff}
+.chip.c{background:var(--chg)}.chip.n{background:var(--new)}.chip.f{background:var(--insb);cursor:default}
+sup.fnnovo{background:var(--ins);border-bottom:2px solid var(--insb);border-radius:2px;padding:0 1px}
+.mecl{margin:6px 0 6px 18px;padding:0}.mecl li{margin:2px 0}.mecl small{opacity:.75}
+.chip.ok{background:var(--okb)}
+.txt{text-align:justify;margin:0}
+ins{background:var(--ins);color:inherit;text-decoration:none;border-bottom:2px solid var(--insb);border-radius:2px}
+del{background:var(--del);color:var(--delc);text-decoration:line-through;border-radius:2px}
+.hidedel del{display:none}
+/* para avaliar: rosa = sairia; azul = entraria (só no painel; a peça não muda enquanto o Dr. não decidir) */
+.sai{background:var(--sai);border-bottom:2px solid var(--saib);border-radius:2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.ent{background:var(--ent);border-bottom:2px dashed var(--entb);border-radius:2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.blk.hasav{box-shadow:inset 0 0 0 2px var(--saib)}
+.av{font:13px/1.5 system-ui,sans-serif;background:var(--avbg);border:1px solid var(--saib);border-radius:6px;padding:7px 9px;margin:8px 0 0}
+.av p{margin:0 0 5px}.av .tg1{display:inline-block;font-size:11px;font-weight:600;color:#fff;background:var(--saib);border-radius:4px;padding:1px 6px;margin-right:6px}
+@media (prefers-color-scheme: dark){.av .tg1{color:#2a0d1b}}
+.av .bt{display:flex;gap:6px;flex-wrap:wrap}
+.av button{font:12px system-ui,sans-serif;padding:4px 10px;border-radius:5px;border:1px solid var(--saib);background:var(--paper);color:var(--ink);cursor:pointer}
+.av button.on{background:var(--saib);color:#fff}
+@media (prefers-color-scheme: dark){.av button.on{color:#2a0d1b}}
+.avtag{display:inline-block;font:700 10px/1.3 system-ui,sans-serif;letter-spacing:.03em;text-transform:uppercase;color:#fff;background:var(--saib);border-radius:3px;padding:0 4px;margin:0 3px 0 1px;vertical-align:1px;text-indent:0}
+.avtag.e{background:var(--entb)}
+@media (prefers-color-scheme: dark){.avtag{color:#1d1d1f}}
+.av .avq{background:var(--paper);border-radius:4px;padding:4px 7px}.av mark.avx{background:var(--mark);color:inherit;font-weight:600;border-radius:2px;padding:0 1px}.av .avi{color:var(--saib);font-weight:700}
+.av .avm{color:var(--muted)}
+.leitura .ent,.leitura .av,.leitura .avtag{display:none!important}.leitura .sai{background:none;border:0}.leitura .blk.hasav{box-shadow:none}
+mark.cq{background:var(--mark);color:inherit;border-radius:2px;cursor:pointer}
+.fn{font-size:.7em;color:var(--chg);font-weight:600}.fnt{font:12.5px/1.5 system-ui,sans-serif;color:var(--muted);border-top:1px solid var(--line);margin:8px 0 0;padding-top:4px}.fnt p{margin:2px 0}
+.nt{font:13px/1.55 system-ui,sans-serif;color:var(--muted);margin:6px 0 0}
+.nt summary{cursor:pointer;font-size:12px}
+.nt div{background:var(--note);border-radius:6px;padding:6px 9px;margin-top:4px;white-space:pre-line}
+.before{display:none;font:13px/1.55 system-ui,sans-serif;background:var(--pop);border:1px dashed var(--chg);border-radius:6px;padding:8px 10px;margin:8px 0 0;white-space:pre-line}
+.before.show{display:block}.before b{color:var(--chg)}
+.cbar{font:12px/1.4 system-ui,sans-serif;margin:6px 0 0;display:flex;gap:6px;flex-wrap:wrap}
+.cbar button{font:12px system-ui,sans-serif;padding:3px 9px;border-radius:5px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+.cbar button.on{background:#d9f2d9;border-color:var(--okb);color:#123d12}
+.cbar button.need{border:2px solid var(--chg);color:var(--chg);font-weight:600}
+.sum button.okall{font:12px system-ui,sans-serif;padding:3px 10px;border-radius:5px;border:1px solid var(--chg);background:var(--chg);color:#fff;cursor:pointer;margin-left:4px}
+@media (prefers-color-scheme: dark){.cbar button.on{background:#1e3b1e;color:#cfeccf}}
+.cms{margin:6px 0 0}
+.cm{font:13px/1.5 system-ui,sans-serif;background:#eef4ff;color:#1d2b45;border-left:3px solid #4a76c9;border-radius:4px;padding:6px 9px;margin:6px 0 0}
+@media (prefers-color-scheme: dark){.cm{background:#1f2a3d;color:#dbe6ff}}
+.cm q,.cmp q{quotes:none}.cm q{display:block;font-style:italic;opacity:.85;margin-bottom:3px}
+.cm .x{float:right;border:0;background:transparent;color:inherit;cursor:pointer;font-size:13px;opacity:.7}
+.cm.ap{opacity:.55}.apl{display:inline-block;font-size:11px;font-style:normal;background:#d8f0dc;color:#185c2b;border-radius:4px;padding:0 6px;margin-right:6px}
+.cm .ed{border:0;background:transparent;color:#4a76c9;cursor:pointer;font-size:12px;padding:0;margin-left:6px}
+.cmp{font:13px system-ui,sans-serif;margin:8px 0 0;background:var(--paper);border:1px solid #4a76c9;border-radius:8px;padding:8px}
+.cmp q{display:block;font-style:italic;color:var(--muted);margin-bottom:6px}
+.cmp textarea{width:100%;min-height:72px;font:14px/1.5 system-ui,sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink)}
+.cmp .b{display:flex;gap:6px;margin-top:6px}
+.cmp button{font:13px system-ui,sans-serif;padding:5px 12px;border-radius:6px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+.cmp button.p{background:#1f3a5f;color:#fff;border-color:#1f3a5f}
+.pn-wrap{margin:0 0 6px}
+details.pnd summary{font:12px system-ui,sans-serif;color:var(--muted);cursor:pointer;margin:0 0 6px 54px}
+.pend{font-style:italic;color:var(--muted);white-space:pre-line;background:var(--note);border-radius:8px;padding:8px 10px;margin:0 0 12px 0}
+.gone{font:13px/1.55 system-ui,sans-serif;background:var(--paper);border:1px dashed var(--delc);border-radius:8px;padding:10px 12px;margin-top:14px}
+.gone p{margin:6px 0;color:var(--muted)}
+.box{font:14px/1.6 system-ui,sans-serif;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin-top:16px}
+#selbar{position:fixed;z-index:30;display:none;font:13px/1.4 system-ui,sans-serif;background:#1f3a5f;color:#fff;border-radius:8px;padding:7px 9px;box-shadow:0 4px 16px rgba(0,0,0,.25);max-width:min(92vw,420px)}
+#selbar .u{display:block;font-size:12px;opacity:.9;margin-bottom:5px}
+#selbar .u.warn{color:#ffd27a;opacity:1}
+#selbar button{font:13px system-ui,sans-serif;padding:4px 10px;border-radius:6px;border:0;background:#fff;color:#1f3a5f;cursor:pointer;margin-right:6px}
+#pop{position:fixed;z-index:25;display:none;max-width:min(92vw,560px);max-height:60vh;overflow:auto;font:13px/1.55 system-ui,sans-serif;background:var(--pop);color:var(--ink);border:1px solid var(--chg);border-radius:8px;padding:10px 12px;box-shadow:0 6px 20px rgba(0,0,0,.2);white-space:pre-line}
+#pop b{color:var(--chg)}
+/* modo leitura: a peça como no PDF (Times 12, entrelinha 1,5, 8 pt entre parágrafos, § pequeno e cinza) */
+body.leitura{background:#e9e7e2}
+.leitura .help,.leitura .sum,.leitura .idx,.leitura .gone,.leitura .box,.leitura .cbar,.leitura .cms,.leitura .before,.leitura details.nt,.leitura details.pnd,.leitura .gut,.leitura .top .r2,.leitura .top .nl,.leitura .top .tg,.leitura #cc,.leitura #selbar{display:none!important}
+.leitura .paper{max-width:794px;margin:0 auto;padding:72px 76px 72px 113px;background:#fff;color:#000;border:0;border-radius:2px;box-shadow:0 2px 14px rgba(0,0,0,.18);font:16px/1.725 'Times New Roman',Times,serif}
+.leitura .blk{background:transparent!important;outline:none!important;border-left:0!important;padding:0!important;margin:0 0 10.7px!important;border-radius:0}
+.leitura .txt{color:#000}
+.leitura .txt::before{content:"§ " attr(data-n) "\00a0\00a0";font:10.7px Arial,sans-serif;color:#666}
+.leitura mark.cq{background:none;color:inherit}
+.leitura .fn{color:#000;font-weight:400}
+.leitura .fnt{font:13.3px/1.3 'Times New Roman',Times,serif;color:#000;border-top:1px solid #888;margin:4px 0 0}
+.leitura h2,.leitura h3{font:700 16px/1.5 'Times New Roman',Times,serif;color:#000;margin:16px 0 10.7px}
+.leitura .hdr,.leitura .meta{color:#000}
+@media (max-width:600px){.leitura .paper{padding:24px 16px}}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#1f3a5f;color:#fff;padding:8px 14px;border-radius:6px;font:13px system-ui;z-index:40;display:none}
+.only-chg .blk:not(.chg):not(.new){display:none}.only-cm .blk:not(.hascm){display:none}.only-pend .blk.okd{display:none}.only-av .blk:not(.hasav){display:none}
+.only-chg h2,.only-cm h2,.only-pend h2,.only-av h2,.only-chg h3,.only-cm h3,.only-pend h3,.only-av h3{opacity:.6}
+@media (max-width:600px){.top .r2{display:none}.top.open .r2{display:flex}.top .tg{display:inline-block}.paper{padding:14px 10px}.blk{padding-left:46px}.gut{width:38px}details.pnd summary{margin-left:46px}.wrap{padding:10px 12px 140px}}
+
+/* ---------- modo editor ---------- */
+#ed{display:none}
+.editor #ed{display:block}
+.editor .help,.editor .sum,.editor .idx,.editor #paper,.editor .gone,.editor .box,.editor #selbar,.editor .top .r2,.editor .top .nl,.editor #cc,.editor #blr,.editor .top .tg{display:none!important}
+.edbar{position:sticky;top:var(--toph,44px);z-index:19;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:6px 8px;margin:0 0 10px;display:flex;flex-wrap:wrap;gap:4px 5px;align-items:center;font:13px/1.3 system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.edbar button{font:13px system-ui,sans-serif;min-width:30px;padding:5px 8px;border-radius:6px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+.edbar button:hover{border-color:var(--chg)}
+.edbar button.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+@media (prefers-color-scheme: dark){.edbar button.pri{color:#10203a}}
+.edbar .sep{width:1px;align-self:stretch;background:var(--line);margin:0 3px}
+.edbar .gf{background:#ffe66b;color:#3a3000;border-color:#d9bd2c}
+#edst{flex-basis:100%;font-size:12px;color:var(--muted)}
+.edhelp{font:13px/1.55 system-ui,sans-serif;color:var(--muted);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:9px 12px;margin:0 0 10px}
+.edhelp b{color:var(--ink)}
+.eb{position:relative;margin:0 0 12px;padding:6px 8px 6px 54px;border-left:4px solid transparent;border-radius:6px}
+.eb.mod{border-left-color:#d98b1f}.eb.novo{border-left-color:var(--new)}
+.eb.cur{background:rgba(61,111,209,.07)}
+.eb .eg{position:absolute;left:6px;top:8px;width:44px;font:12px/1.3 system-ui,sans-serif;color:var(--muted);font-weight:600;user-select:none}
+.eb.fx{padding-left:8px;opacity:.72}
+.eb.fx .lock{font:11px system-ui,sans-serif;color:var(--muted)}
+.ep{text-align:justify;outline:none;min-height:1.6em;white-space:pre-wrap;overflow-wrap:anywhere}
+.ep:focus,.ht:focus{outline:2px solid var(--chg);outline-offset:3px;border-radius:3px}
+.ep:empty::before{content:"Parágrafo novo: escreva aqui";color:var(--muted);font-style:italic}
+.eb h2,.eb h3{margin:8px 0 2px}
+.hn{color:var(--chg);user-select:none}
+.ht{outline:none;display:inline-block;min-width:60px}
+.ep mark{background:#ffe66b;color:#1d1d1f;border-radius:2px;padding:0 1px}
+.ep sup.fn{color:var(--muted);user-select:none}
+.ref,.al{border-bottom:1px dotted var(--chg);cursor:default;border-radius:2px}
+.ref.bad{background:var(--del);color:var(--delc)}
+.al{border-bottom-color:var(--new)}
+.al[data-start="1"]{box-shadow:inset 2px 0 0 var(--new)}
+@media (max-width:600px){.eb{padding-left:46px}.eb .eg{width:38px}.edbar{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}.edbar button{flex:0 0 auto;padding:7px 10px}.edbar .sep{flex:0 0 1px}#edst{flex:0 0 auto;white-space:nowrap;padding-left:6px}}
+
+/* ---------- cadeado por parágrafo ---------- */
+.cbar .lk{font-weight:600}
+.lkbar{display:flex;flex-wrap:wrap;gap:4px 5px;align-items:center;margin:4px 0 6px;font:13px/1.3 system-ui,sans-serif}
+.lkbar button{font:13px system-ui,sans-serif;min-width:32px;padding:6px 9px;border-radius:6px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+.lkbar button.gf{background:#ffe66b;color:#3a3000;border-color:#d9bd2c}
+.lkbar button.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+@media (prefers-color-scheme: dark){.lkbar button.pri{color:#10203a}}
+.lkbar .dica{flex-basis:100%;font-size:12px;color:var(--muted)}
+.txt.lked{outline:2px solid var(--acc);outline-offset:4px;border-radius:3px;background:rgba(61,111,209,.05);white-space:pre-wrap;cursor:text;min-height:1.6em}
+.txt .brk,.lkpv .brk{display:block;margin:6px 0;padding:2px 6px;font:12px system-ui,sans-serif;color:var(--acc);border-top:1px dashed var(--acc);user-select:none}
+.blk.lkmod{border-left:4px solid #d98b1f!important}
+.lkchip{display:inline-block;font:12px system-ui,sans-serif;color:#8a5a00;background:#fff1d6;border:1px solid #e8c27a;border-radius:10px;padding:1px 8px;margin:4px 6px 0 0}
+.lkchip button{font:12px system-ui,sans-serif;border:0;background:none;color:inherit;text-decoration:underline;cursor:pointer;padding:0 2px}
+body.lkon #selbar,body.lkon #pop{display:none!important}
+#lksv{display:none}
+#lksv.on{display:inline-block;background:#d98b1f;color:#fff;border-color:#d98b1f}
+.lkfull{margin:0 0 6px}
+</style></head><body>
+<div class="top ui"><div class="row"><b>EXEMPLO · Resposta à acusação (exemplo, sem cliente real)</b><span>rascunho · v2 · 12/12/2026</span><span id="cc">0 comentários</span><span class="sp"></span><button class="tg" onclick="this.closest('.top').classList.toggle('open')">Ferramentas</button><button id="bed" onclick="edToggle()">Modo editor</button><button id="blr" onclick="toggleLeitura()">Modo leitura</button><button class="nl" onclick="copiar()">Copiar comentários</button><button class="nl" onclick="salvar()">Salvar no PC</button></div><div class="row r2" style="margin-top:6px"><label>Comparar com <select id="base" onchange="setBase(this.value)"></select></label><button id="bmk" onclick="toggleMk()">Marcas: ligadas</button><button onclick="nextChg(1)">Próxima alteração ↓</button><button onclick="nextChg(-1)">↑</button><select id="flt" onchange="setFilter(this.value)"><option value="">Mostrar tudo</option><option value="only-chg">Só alterados</option><option value="only-cm">Só com comentário</option><option value="only-pend">Só sem OK</option><option value="only-av">Só para avaliar</option></select><button id="bnt" onclick="toggleNotes()">Notas: fechadas</button></div></div>
+<div class="wrap">
+<div class="help ui"><b>Como usar.</b> <b>Para editar o texto você mesmo:</b> botão <b>Modo editor</b>, no alto (negrito, sublinhado, grifo, dividir e juntar parágrafos, abrir tópicos; os números se corrigem sozinhos). <b>Para comentar um trecho:</b> selecione as palavras no texto; aparece uma barra com o número do parágrafo, dizendo se o trecho é único na peça, e o botão <b>Comentar este trecho</b>. O comentário fica guardado com o § e o trecho, e o trecho fica marcado em amarelo. <b>Para ver o que mudou:</b> a faixa azul à esquerda é parágrafo alterado; a verde, parágrafo novo. No texto, <ins>verde</ins> entrou e <del>vermelho riscado</del> saiu. Passe o mouse (ou toque) no selo <b>alterado</b> para ver o texto de antes. <b>Para aprovar o que mudou:</b> o parágrafo alterado traz o botão <b>Aprovar a mudança</b>, e o resumo abaixo traz <b>Aprovar todas as mudanças</b>. Se usar o balão de comentário do app, selecione um trecho que a barra marque como <b>único</b>. No fim, <b>Salvar no PC</b> (pasta de exemplo) ou <b>Copiar comentários</b>. <b>Para avaliar:</b> são propostas do executor, numeradas A1, A2... (o número é do item, e o § vem sempre ao lado). No texto, o selo <span class="avtag">A1 sai</span> marca o que sairia e o selo <span class="avtag e">A1 entra</span>, o que entraria. Embaixo do parágrafo, o quadro mostra a frase como está hoje e como ficaria. A peça, o Word e o PDF só mudam se você tocar em <b>Aplicar a mudança</b>.</div>
+<div class="sum ui" id="sum"></div>
+<div class="idx"><b class="ui">Itens</b><br><span class="ui">Síntese <span class="st">— rascunho</span></span><br><span class="ui">I. Dos fatos <span class="st">— rascunho</span></span><br><span class="ui">II. Do direito <span class="st">— rascunho</span></span><br><span class="ui">III. Dos pedidos <span class="st">— rascunho</span></span></div>
+<div class="paper" id="paper">
+<span class="bi" data-bi="0" hidden></span>
+<p class="hdr">EXCELENTÍSSIMO JUIZ DA VARA CRIMINAL DA COMARCA DE EXEMPLO – MINAS GERAIS</p>
+<span class="bi" data-bi="1" hidden></span>
+<div style="height:14px"></div>
+<span class="bi" data-bi="2" hidden></span>
+<p class="meta">Autos nº 0000000-00.2026.8.13.0000</p>
+<span class="bi" data-bi="3" hidden></span>
+<div style="height:14px"></div>
+<span class="bi" data-bi="4" hidden></span>
+<article class="blk prop" id="b001" data-id="b001" data-n="1"><div class="gut ui"><span class="pn">§ 1</span><span class="badge"></span></div><p class="txt" id="t-b001" data-n="1"><b><u>CLIENTE EXEMPLO</u></b>, já qualificado nos autos, por suas advogadas, apresenta <b>RESPOSTA À ACUSAÇÃO</b>, pelos fundamentos a seguir.</p><div class="before" id="bf-b001"></div><div class="cbar ui"><button onclick="compose('b001','')">Comentar o parágrafo</button><button id="ok-b001" onclick="ok('b001')">OK</button><button class="bab" id="bab-b001" onclick="tgBefore('b001')" style="display:none">Antes / depois</button></div><div class="cms" id="cm-b001"></div></article>
+<span class="bi" data-bi="5" hidden></span>
+<h2>Síntese</h2>
+<span class="bi" data-bi="6" hidden></span>
+<article class="blk prop" id="b002" data-id="b002" data-n="2"><div class="gut ui"><span class="pn">§ 2</span><span class="badge"></span></div><p class="txt" id="t-b002" data-n="2">Esta peça demonstra: <b>(a)</b> que o bem foi devolvido no mesmo dia; <b>(b)</b> que o valor é ínfimo e a conduta não tem relevância penal; <b>(c)</b> que o acusado não tem antecedentes.</p><div class="before" id="bf-b002"></div><div class="cbar ui"><button onclick="compose('b002','')">Comentar o parágrafo</button><button id="ok-b002" onclick="ok('b002')">OK</button><button class="bab" id="bab-b002" onclick="tgBefore('b002')" style="display:none">Antes / depois</button></div><div class="cms" id="cm-b002"></div></article>
+<span class="bi" data-bi="7" hidden></span>
+<h2>I. Dos fatos</h2>
+<span class="bi" data-bi="8" hidden></span>
+<article class="blk prop" id="b003" data-id="b003" data-n="3"><div class="gut ui"><span class="pn">§ 3</span><span class="badge"></span></div><p class="txt" id="t-b003" data-n="3">A denúncia narra que o acusado teria levado de um mercado dois pacotes de café, avaliados em R$ 125,00 (ID 00000000001, auto de avaliação, p. 1).</p><div class="before" id="bf-b003"></div><details class="nt"><summary>nota interna</summary><div>Exemplo de nota interna: de onde veio o fato, o que foi conferido e o risco, em uma linha.</div></details><div class="cbar ui"><button onclick="compose('b003','')">Comentar o parágrafo</button><button id="ok-b003" onclick="ok('b003')">OK</button><button class="bab" id="bab-b003" onclick="tgBefore('b003')" style="display:none">Antes / depois</button></div><div class="cms" id="cm-b003"></div></article>
+<span class="bi" data-bi="9" hidden></span>
+<article class="blk prop" id="b004" data-id="b004" data-n="4"><div class="gut ui"><span class="pn">§ 4</span><span class="badge"></span></div><p class="txt" id="t-b004" data-n="4">Os bens foram restituídos ao estabelecimento no mesmo dia, sem prejuízo (ID 00000000002, termo de restituição, p. 1).</p><div class="before" id="bf-b004"></div><div class="cbar ui"><button onclick="compose('b004','')">Comentar o parágrafo</button><button id="ok-b004" onclick="ok('b004')">OK</button><button class="bab" id="bab-b004" onclick="tgBefore('b004')" style="display:none">Antes / depois</button></div><div class="cms" id="cm-b004"></div></article>
+<span class="bi" data-bi="10" hidden></span>
+<article class="blk prop" id="b007" data-id="b007" data-n="5"><div class="gut ui"><span class="pn">§ 5</span><span class="badge"></span></div><p class="txt" id="t-b007" data-n="5">A certidão de antecedentes não registra condenação anterior (ID 00000000003, certidão de antecedentes, p. 1).</p><div class="before" id="bf-b007"></div><details class="nt"><summary>nota interna</summary><div>Exemplo: parágrafo novo pedido na revisão.</div></details><div class="cbar ui"><button onclick="compose('b007','')">Comentar o parágrafo</button><button id="ok-b007" onclick="ok('b007')">OK</button><button class="bab" id="bab-b007" onclick="tgBefore('b007')" style="display:none">Antes / depois</button></div><div class="cms" id="cm-b007"></div></article>
+<span class="bi" data-bi="11" hidden></span>
+<h2>II. Do direito</h2>
+<span class="bi" data-bi="12" hidden></span>
+<article class="blk prop" id="b005" data-id="b005" data-n="6"><div class="gut ui"><span class="pn">§ 6</span><span class="badge"></span></div><p class="txt" id="t-b005" data-n="6">O valor dos bens e a restituição imediata afastam a tipicidade material da conduta, segundo o princípio da insignificância<sup class="fn">1</sup>.</p><div class="fnt"><p><sup>1</sup> Exemplo de nota de rodapé: aqui entra o trecho literal do julgado ou da lei, tirado da fonte oficial.</p></div><div class="before" id="bf-b005"></div><div class="cbar ui"><button onclick="compose('b005','')">Comentar o parágrafo</button><button id="ok-b005" onclick="ok('b005')">OK</button><button class="bab" id="bab-b005" onclick="tgBefore('b005')" style="display:none">Antes / depois</button></div><div class="cms" id="cm-b005"></div></article>
+<span class="bi" data-bi="13" hidden></span>
+<h2>III. Dos pedidos</h2>
+<span class="bi" data-bi="14" hidden></span>
+<article class="blk prop hasav" id="b006" data-id="b006" data-n="7"><div class="gut ui"><span class="pn">§ 7</span><span class="badge"></span></div><p class="txt" id="t-b006" data-n="7">Diante do exposto, requer: <b>a)</b> a absolvição sumária do acusado (art. 397, III, do Código de Processo Penal); <b>b)</b> subsidiariamente, a produção das provas indicadas.</p><div class="before" id="bf-b006"></div><div class="av ui" id="av-b006-1"><p><span class="tg1">Para avaliar A1 · § 7</span>Proposta do executor. A peça só muda se você tocar em <b>Aplicar a mudança</b>.</p><p class="avq"><b>Hoje a peça diz:</b> «… Código de Processo Penal); b) subsidiariamente, a produção das provas indicadas<span class="avi">▲</span>.»</p><p class="avq"><b>Se aplicar, fica:</b> «… Código de Processo Penal); b) subsidiariamente, a produção das provas indicadas<mark class="avx">; **c)** a juntada do termo de restituição como documento I</mark>.»</p><p class="avm"><b>Por quê:</b> Exemplo de iniciativa do executor: só entra na peça se a advogada aplicar.</p><div class="bt"><button data-av="b006|1|sim" onclick="avDec('b006',1,'sim')">Aplicar a mudança</button><button data-av="b006|1|nao" onclick="avDec('b006',1,'nao')">Deixar como está</button></div></div><div class="cbar ui"><button onclick="compose('b006','')">Comentar o parágrafo</button><button id="ok-b006" onclick="ok('b006')">OK</button><button class="bab" id="bab-b006" onclick="tgBefore('b006')" style="display:none">Antes / depois</button></div><div class="cms" id="cm-b006"></div></article>
+<span class="bi" data-bi="15" hidden></span>
+<div style="height:14px"></div>
+<span class="bi" data-bi="16" hidden></span>
+<p class="meta">Nestes termos,</p>
+<span class="bi" data-bi="17" hidden></span>
+<p class="meta">pede deferimento.</p>
+<span class="bi" data-bi="18" hidden></span>
+<div style="height:14px"></div>
+<span class="bi" data-bi="19" hidden></span>
+<p class="meta">Varginha/MG, 12 de dezembro de 2026.</p>
+<span class="bi" data-bi="20" hidden></span>
+<div style="height:14px"></div>
+<span class="bi" data-bi="21" hidden></span>
+<p class="meta ass">Advogada de exemplo — OAB/MG 000.000</p>
+</div>
+
+<div id="ed">
+ <div class="edbar ui" id="edbar" onmousedown="if(event.target.tagName==='BUTTON')event.preventDefault()">
+  <button title="Negrito (Ctrl+B)" onclick="edFmt('bold')"><b>N</b></button>
+  <button title="Itálico (Ctrl+I)" onclick="edFmt('italic')"><i>I</i></button>
+  <button title="Sublinhado (Ctrl+U)" onclick="edFmt('underline')"><u>S</u></button>
+  <button class="gf" title="Grifo (marca-texto)" onclick="edGrifo()">Grifo</button>
+  <button title="Tirar negrito, itálico, sublinhado e grifo do trecho selecionado" onclick="edLimpar()">Limpar</button>
+  <span class="sep"></span>
+  <button title="Divide o parágrafo no ponto em que está o cursor (tecla Enter)" onclick="edSplit()">¶ Dividir</button>
+  <button title="Junta este parágrafo ao de cima (tecla Apagar no começo do parágrafo)" onclick="edJoin()">Juntar ↑</button>
+  <button title="Parágrafo novo, em branco, logo abaixo" onclick="edAdd('p')">+ Parágrafo</button>
+  <button title="Abre um tópico (subtítulo numerado) acima deste parágrafo" onclick="edAdd('h3')">+ Tópico</button>
+  <button title="Abre um capítulo (título em algarismo romano) acima deste parágrafo" onclick="edAdd('h2')">+ Capítulo</button>
+  <button title="Põe uma alínea (a), (b), (c) no ponto do cursor; as seguintes mudam de letra sozinhas" onclick="edAlinea()">+ Alínea</button>
+  <button title="Liga ou desliga o número do título em que está o cursor" onclick="edNum()">Nº</button>
+  <span class="sep"></span>
+  <button title="Sobe o bloco" onclick="edMove(-1)">↑</button>
+  <button title="Desce o bloco" onclick="edMove(1)">↓</button>
+  <button title="Exclui o parágrafo ou o título em que está o cursor" onclick="edDel()">Excluir</button>
+  <span class="sep"></span>
+  <button title="Desfazer (Ctrl+Z)" onclick="edUndo()">Desfazer</button>
+  <button title="Refazer (Ctrl+Y)" onclick="edRedo()">Refazer</button>
+  <span class="sep"></span>
+  <button class="pri" title="Grava a edição num arquivo, para o executor levar ao Word e ao PDF" onclick="edSalvar()">Salvar edição</button>
+  <button title="Copia a edição para colar na conversa" onclick="edCopiar()">Copiar</button>
+  <button id="eddesc" title="Apaga a edição guardada e volta ao texto da versão" onclick="edDescartar()">Descartar</button>
+  <span id="edst"></span>
+ </div>
+ <div class="edhelp ui"><b>Modo editor.</b> Clique no texto e escreva. <b>Enter</b> divide o parágrafo no cursor; <b>Apagar</b> no começo junta com o de cima.
+  Selecione um trecho e use <b>N</b>, <b>I</b>, <b>S</b> ou <b>Grifo</b>. <b>+ Tópico</b> e <b>+ Capítulo</b> abrem um título acima do parágrafo em que está o cursor.
+  <b>↑</b> e <b>↓</b> movem o bloco; num título, movem o capítulo ou o tópico inteiro. O número não se digita: ele vem da ordem.
+  Os números se corrigem sozinhos: capítulos, tópicos, parágrafos (§), alíneas e as remissões do texto ("cap. IV", "item 2 deste capítulo"), que aparecem com sublinhado pontilhado.
+  Dois cliques numa alínea fazem a lista recomeçar em (a) naquele ponto. A edição fica guardada neste navegador a cada mudança. No fim, <b>Salvar edição</b> (na pasta do cliente) e avise o executor: o Word e o PDF saem desse arquivo.
+  Cabeçalho, lista de documentos, imagens, quadros e assinaturas aparecem esmaecidos: não se editam aqui.<span id="edoutras"></span></div>
+ <div class="paper edpaper" id="edpaper"></div>
+</div>
+
+<div class="gone ui" id="gone" style="display:none"></div>
+<div class="gone ui" id="orf" style="display:none"></div>
+</div><div id="selbar" class="ui"></div><div id="pop" class="ui"></div><div id="toast"></div>
+<script type="application/json" id="data">{"aplic": {}, "v": "2", "cur": {"b001": "**{u}CLIENTE EXEMPLO{/u}**, já qualificado nos autos, por suas advogadas, apresenta **RESPOSTA À ACUSAÇÃO**, pelos fundamentos a seguir.", "b002": "Esta peça demonstra: **(a)** que o bem foi devolvido no mesmo dia; **(b)** que o valor é ínfimo e a conduta não tem relevância penal; **(c)** que o acusado não tem antecedentes.", "b003": "A denúncia narra que o acusado teria levado de um mercado dois pacotes de café, avaliados em R$ 125,00 (ID 00000000001, auto de avaliação, p. 1).", "b004": "Os bens foram restituídos ao estabelecimento no mesmo dia, sem prejuízo (ID 00000000002, termo de restituição, p. 1).", "b007": "A certidão de antecedentes não registra condenação anterior (ID 00000000003, certidão de antecedentes, p. 1).", "b005": "O valor dos bens e a restituição imediata afastam a tipicidade material da conduta, segundo o princípio da insignificância[[n1]].", "b006": "Diante do exposto, requer: **a)** a absolvição sumária do acusado (art. 397, III, do Código de Processo Penal); **b)** subsidiariamente, a produção das provas indicadas."}, "order": ["b001", "b002", "b003", "b004", "b007", "b005", "b006"], "num": {"b001": 1, "b002": 2, "b003": 3, "b004": 4, "b007": 5, "b005": 6, "b006": 7}, "bases": {"1": {"b001": "**{u}CLIENTE EXEMPLO{/u}**, já qualificado nos autos, por suas advogadas, apresenta **RESPOSTA À ACUSAÇÃO**, pelos fundamentos a seguir.", "b002": "Esta peça demonstra: **(a)** que o bem foi devolvido no mesmo dia; **(b)** que o valor é ínfimo e a conduta não tem relevância penal.", "b003": "A denúncia narra que o acusado teria levado de um mercado dois pacotes de café, avaliados em R$ 120,00 (ID 00000000001, auto de avaliação, p. 1).", "b004": "Os bens foram restituídos ao estabelecimento no mesmo dia, sem prejuízo (ID 00000000002, termo de restituição, p. 1).", "b005": "O valor dos bens e a restituição imediata afastam a tipicidade material da conduta, segundo o princípio da insignificância[[n1]].", "b006": "Diante do exposto, requer: **a)** a absolvição sumária do acusado (art. 397, III, do Código de Processo Penal); **b)** subsidiariamente, a produção das provas indicadas."}}, "fn": {"b005": {"n1": [1, "Exemplo de nota de rodapé: aqui entra o trecho literal do julgado ou da lei, tirado da fonte oficial."]}}, "baseDefault": "1", "aval": [{"id": "b006", "item": 1, "tipo": "entra", "apos": "subsidiariamente, a produção das provas indicadas", "por": "; **c)** a juntada do termo de restituição como documento I", "motivo": "Exemplo de iniciativa do executor: só entra na peça se a advogada aplicar.", "rot": "A1"}], "blocks": [{"k": 0, "tipo": "hdr"}, {"k": 1, "tipo": "gap"}, {"k": 2, "tipo": "meta"}, {"k": 3, "tipo": "gap"}, {"k": 4, "tipo": "p", "id": "b001", "txt": "**{u}CLIENTE EXEMPLO{/u}**, já qualificado nos autos, por suas advogadas, apresenta **RESPOSTA À ACUSAÇÃO**, pelos fundamentos a seguir."}, {"k": 5, "tipo": "h2", "id": "b008", "txt": "Síntese"}, {"k": 6, "tipo": "p", "id": "b002", "txt": "Esta peça demonstra: **(a)** que o bem foi devolvido no mesmo dia; **(b)** que o valor é ínfimo e a conduta não tem relevância penal; **(c)** que o acusado não tem antecedentes."}, {"k": 7, "tipo": "h2", "id": "b009", "txt": "I. Dos fatos"}, {"k": 8, "tipo": "p", "id": "b003", "txt": "A denúncia narra que o acusado teria levado de um mercado dois pacotes de café, avaliados em R$ 125,00 (ID 00000000001, auto de avaliação, p. 1)."}, {"k": 9, "tipo": "p", "id": "b004", "txt": "Os bens foram restituídos ao estabelecimento no mesmo dia, sem prejuízo (ID 00000000002, termo de restituição, p. 1)."}, {"k": 10, "tipo": "p", "id": "b007", "txt": "A certidão de antecedentes não registra condenação anterior (ID 00000000003, certidão de antecedentes, p. 1)."}, {"k": 11, "tipo": "h2", "id": "b010", "txt": "II. Do direito"}, {"k": 12, "tipo": "p", "id": "b005", "txt": "O valor dos bens e a restituição imediata afastam a tipicidade material da conduta, segundo o princípio da insignificância[[n1]]."}, {"k": 13, "tipo": "h2", "id": "b011", "txt": "III. Dos pedidos"}, {"k": 14, "tipo": "p", "id": "b006", "txt": "Diante do exposto, requer: **a)** a absolvição sumária do acusado (art. 397, III, do Código de Processo Penal); **b)** subsidiariamente, a produção das provas indicadas."}, {"k": 15, "tipo": "gap"}, {"k": 16, "tipo": "meta"}, {"k": 17, "tipo": "meta"}, {"k": 18, "tipo": "gap"}, {"k": 19, "tipo": "meta"}, {"k": 20, "tipo": "gap"}, {"k": 21, "tipo": "meta"}], "peca": "EXEMPLO_EXEMPLO_RESPOSTA"}</script>
+<script>
+const D=JSON.parse(document.getElementById('data').textContent);
+const KEY='exemplo_exemplo_resposta_v1', OLD='exemplo_exemplo_resposta_coment_v0';
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+function load(){let o={cms:[],ok:{}};try{o=JSON.parse(localStorage.getItem(KEY)||'')||o}catch(e){}
+ try{const old=JSON.parse(localStorage.getItem(OLD)||'{}');let mig=false;for(const id in old){const r=old[id];if(r.c&&!o.cms.some(c=>c.id===id&&c.t===r.c)){o.cms.push({id,q:'',t:r.c,em:r.em||''});mig=true}if(r.ok)o.ok[id]=true}
+  if(mig){try{localStorage.removeItem(OLD)}catch(e){}}}catch(e){}
+ o.cms=o.cms||[];o.ok=o.ok||{};o.av=o.av||{};o.okh=o.okh||{};return o}
+let S=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',3200)}
+// ---------- diff por palavras ----------
+function tok(s){return s.match(/\s+|[^\s]+/g)||[]}
+function lcsOps(A,B){const n=A.length,m=B.length;
+ const L=Array(n+1);for(let i=0;i<=n;i++)L[i]=new Uint16Array(m+1);
+ for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)L[i][j]=A[i]===B[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+ const r=[];let i=0,j=0;const push=(op,s)=>{if(r.length&&r[r.length-1][0]===op)r[r.length-1][1]+=s;else r.push([op,s])};
+ while(i<n&&j<m){if(A[i]===B[j]){push('=',A[i]);i++;j++}else if(L[i+1][j]>=L[i][j+1]){push('-',A[i]);i++}else{push('+',B[j]);j++}}
+ while(i<n)push('-',A[i++]);while(j<m)push('+',B[j++]);return r}
+// parágrafo longo (padrão do painel, 30/11/2026): antes o grifo desistia acima de 900 mil células e mostrava o texto sem marcas;
+// agora compara frase a frase e, dentro das frases que mudaram, palavra a palavra
+function diff(a,b){const A=tok(a),B=tok(b);
+ if(A.length*B.length<=900000)return group(lcsOps(A,B));
+ const sent=s=>s.match(/[^.;:!?]+[.;:!?]*["”)]*\s*/g)||[s];
+ const ops=lcsOps(sent(a),sent(b));const r=[];const push=(op,s)=>{if(!s)return;if(r.length&&r[r.length-1][0]===op)r[r.length-1][1]+=s;else r.push([op,s])};
+ let mi='',pl='';const flush=()=>{if(!mi&&!pl)return;const X=tok(mi),Y=tok(pl);
+  if(X.length*Y.length<=900000)lcsOps(X,Y).forEach(([op,s])=>push(op,s));else{push('-',mi);push('+',pl)}mi='';pl=''};
+ ops.forEach(([op,s])=>{if(op==='='){flush();push('=',s)}else if(op==='-')mi+=s;else pl+=s});flush();
+ return group(r)}
+function group(r){const out=[];let i=0;
+ while(i<r.length){if(r[i][0]==='='){out.push(r[i]);i++;continue}
+  let mi='',pl='';
+  while(i<r.length){const op=r[i][0],s=r[i][1];
+   if(op==='-'){mi+=s;i++}else if(op==='+'){pl+=s;i++}
+   else{const w=(s.match(/[^\s]+/g)||[]).length;if(w<=3&&i+1<r.length){mi+=s;pl+=s;i++}else break}}
+  let pre='',suf='';const m1=mi.match(/^\s+/),p1=pl.match(/^\s+/);if(m1&&p1){pre=' ';mi=mi.replace(/^\s+/,'');pl=pl.replace(/^\s+/,'')}
+  const m2=mi.match(/\s+$/),p2=pl.match(/\s+$/);if(m2&&p2){suf=' ';mi=mi.replace(/\s+$/,'');pl=pl.replace(/\s+$/,'')}
+  out.push(['~',mi,pl,pre,suf])}
+ return out}
+let BASE=D.baseDefault, MK=true, NOTES=false;
+// Dr., 06/12/2026: mudança só na numeração das notas "devia ir para um local onde veja todas e confira e aprove em bloco"
+function semNotas(s){return s.replace(/\[\[[^\]]*\]\]/g,'')}
+// Dr., 06/12/2026: "essas questões de nota de número, questões básica, alteração de letras, sabe tudo que for nesse sentido deve ser feito revisão em bloco".
+// Mudança mecânica ('mec'): o parágrafo só mudou em número, conta ou data, ou só na grafia (letra, acento, maiúscula, pontuação). Sai do OK um a um e vai
+// para o quadro "Revisão em bloco", com o antes e o depois de cada trecho. Na dúvida, o parágrafo fica como 'chg' (OK um a um).
+const NUMW=/^(?:anos?|m[eê]s|meses|dias?|horas?|minutos?|segundos?|e|a|de|do|da|em|janeiro|fevereiro|março|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)$/i;
+function semMarca(s){return semNotas(s).replace(/\*\*|\{\/?[uig]\}/g,'')}
+function soLet(s){return semMarca(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'')}
+function pals(s){return semMarca(s).match(/[^\s]+/g)||[]}
+function ehNum(s){const w=pals(s);return w.length>0&&w.every(x=>{const y=x.replace(/^[^0-9A-Za-zÀ-ÿ]+|[^0-9A-Za-zÀ-ÿº°ª]+$/g,'');return y===''||/\d/.test(y)||NUMW.test(y)})}
+// uma letra de diferença, só em palavra de 4 letras ou mais e com as 3 primeiras iguais (para "lícito" e "ilícito" não passarem por grafia)
+function umaLetra(a,b){const n=a.length,m=b.length;if(Math.min(n,m)<4||Math.abs(n-m)>1||a.slice(0,3)!==b.slice(0,3)||/\d/.test(a+b))return false;
+ let i=0;while(i<n&&i<m&&a[i]===b[i])i++;let j=0;while(j<n-i&&j<m-i&&a[n-1-j]===b[m-1-j])j++;return Math.max(n,m)-i-j<=1}
+function ehGrafia(a,b){if(soLet(a)===soLet(b))return true;const A=pals(a).map(soLet).filter(Boolean),B=pals(b).map(soLet).filter(Boolean);
+ return A.length>0&&A.length===B.length&&A.every((x,k)=>x===B[k]||umaLetra(x,B[k]))}
+function parMec(a,b){if(semNotas(a)===semNotas(b))return 'nota';if(!soLet(a)&&!soLet(b))return 'grafia';
+ if(!a.trim()||!b.trim()){const s=a.trim()?a:b;return !soLet(s)?'grafia':(ehNum(s)?'conta':'')}
+ if(ehNum(a)&&ehNum(b))return 'conta';return ehGrafia(a,b)?'grafia':''}
+// pares mínimos (o que saiu, o que entrou), sem juntar as palavras iguais que ficam entre duas mudanças
+function paresMin(a,b){const A=tok(a),B=tok(b);if(A.length*B.length>900000)return null;const out=[];let mi='',pl='',pend='';
+ const fl=()=>{if(mi||pl)out.push([mi,pl]);mi='';pl='';pend=''};
+ lcsOps(A,B).forEach(([op,s])=>{if(op==='='){if(/\S/.test(s))fl();else if(mi||pl)pend+=s}else{if(pend){mi+=pend;pl+=pend;pend=''}if(op==='-')mi+=s;else pl+=s}});fl();return out}
+const _MC={};
+function mecDe(a,b){const k=a.length+'|'+b.length+'|'+hsh(a)+'|'+hsh(b);if(k in _MC)return _MC[k];let r=null;const ps=paresMin(a,b);
+ if(ps&&ps.length){const tp=ps.map(x=>parMec(x[0],x[1]));if(tp.every(Boolean)){const tipos=[...new Set(tp.filter(x=>x!=='nota'))];
+   if(tipos.length){const df=diff(a,b),w=s=>semMarca(s).match(/\S+/g)||[];
+    r={tipos,grupos:df.map((g,k)=>g[0]==='~'&&semNotas(g[1])!==semNotas(g[2])?[g[1],g[2],k>0&&df[k-1][0]==='='?w(df[k-1][1]).slice(-2).join(' '):'',k+1<df.length&&df[k+1][0]==='='?w(df[k+1][1]).slice(0,2).join(' '):'']:null).filter(Boolean)}}}}
+ return _MC[k]=r}
+function tipo(b,c){if(b===c)return '';if(semNotas(b)===semNotas(c))return 'fn';return mecDe(b,c)?'mec':'chg'}
+function status(id){const b=BASE&&D.bases[BASE];if(!b)return '';if(!(id in b))return 'new';return tipo(b[id],D.cur[id])}
+function render(id){const p=$('#t-'+id),cur=D.cur[id],st=status(id),blk=$('#'+id);
+ blk.classList.toggle('chg',st==='chg');blk.classList.toggle('new',st==='new');
+ blk.classList.toggle('fnc',st==='fn');blk.classList.toggle('mec',st==='mec');const badge=blk.querySelector('.badge');badge.innerHTML=st==='chg'?'<button class="chip c" data-b="'+id+'">alterado</button>':st==='new'?'<span class="chip n">novo</span>':st==='fn'?'<span class="chip f" title="Só mudou o número das notas de rodapé">nota</span>':st==='mec'?'<span class="chip f" title="Só número, conta, data ou grafia: vai na revisão em bloco">número ou grafia</span>':'';
+ $('#bab-'+id).style.display=(st==='chg'||st==='mec')?'':'none';
+ let h;
+ if(MK&&(st==='chg'||st==='mec')){h=diff(D.bases[BASE][id],cur).map(x=>x[0]==='='?esc(x[1]):(x[3]||'')+(x[1]?'<del>'+esc(x[1])+'</del>':'')+(x[1]&&x[2]?' ':'')+(x[2]?'<ins>'+esc(x[2])+'</ins>':'')+(x[4]||'')).join('')}
+ else h=esc(cur);
+ h=h.replace(/\{(\/?)([uig])\}/g,(m,c,t)=>'<'+c+({u:'u',i:'i',g:'mark'})[t]+'>');h=h.replace(/\*\*([^*]+?)\*\*/g,'<b>$1</b>');h=h.replace(/\[\[(n\d+)\]\]/g,(m,k)=>'<sup class="fn">'+((D.fn[id]||{})[k]||['?'])[0]+'</sup>');h=h.replace(/\[\[\^(\d+)\]\]/g,'<sup class="fn">$1</sup>');if(st==='fn')h=h.replace(/<sup class="fn">/g,'<sup class="fn fnnovo">');p.innerHTML=h;markQuotes(id);markAval(id);
+ const bf=$('#bf-'+id);bf.innerHTML=(st==='chg'||st==='mec')?'<b>Antes (v'+BASE+'):</b>\n'+esc(D.bases[BASE][id]):''}
+function renderAll(){D.order.forEach(render);summary();paintCms();paintAv()}
+// ---------- para avaliar: rosa = sairia; azul = entraria ----------
+function tnodes(p){const w=document.createTreeWalker(p,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest('del,.ent,sup.fn,.avtag')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});const a=[];let n,o=0;while(n=w.nextNode()){a.push({n,s:o,e:o+n.nodeValue.length});o+=n.nodeValue.length}return a}
+function findStr(p,str){const T=tnodes(p).map(x=>x.n.nodeValue).join('');const re=new RegExp(str.trim().split(/\s+/).map(t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('\\s+'));const m=re.exec(T);return m?{a:m.index,b:m.index+m[0].length}:null}
+function wrapR(p,a,b,cls,title){let last=null;tnodes(p).filter(x=>x.e>a&&x.s<b).forEach(x=>{const r=document.createRange();r.setStart(x.n,Math.max(0,a-x.s));r.setEnd(x.n,Math.min(x.n.nodeValue.length,b-x.s));const sp=document.createElement('span');sp.className=cls;sp.title=title;r.surroundContents(sp);last=sp});return last}
+function entSpan(txt,title){const sp=document.createElement('span');sp.className='ent';sp.title=title;sp.textContent=txt;return sp}
+function avTag(rot,e){const t=document.createElement('span');t.className='avtag'+(e?' e':'');t.contentEditable='false';t.textContent=rot+(e?' entra':' sai');return t}
+function markAval(id){const p=$('#t-'+id);if(!p)return;(D.aval||[]).filter(a=>a.id===id).forEach(a=>{
+  const rot=a.rot||('item '+a.item);
+  if(a.de){const f=findStr(p,a.de);if(!f)return;const last=wrapR(p,f.a,f.b,'sai',rot+': sairia');const first=p.querySelectorAll('.sai[title="'+rot+': sairia"]')[0];if(first)first.before(avTag(rot,false));if(a.por&&last){const en=entSpan(a.por,rot+': entraria no lugar');last.after(en);en.before(avTag(rot,true))}}
+  else if(a.apos){const f=findStr(p,a.apos);if(!f)return;const ns=tnodes(p);const x=ns.find(x=>f.b>x.s&&f.b<=x.e)||ns[ns.length-1];const rest=x.n.splitText(f.b-x.s);const en=entSpan(a.por,rot+': entraria');rest.parentNode.insertBefore(en,rest);en.before(avTag(rot,true))}})}
+function avDec(id,item,v){S.av=S.av||{};const k=id+'|'+item;if(S.av[k]===v)delete S.av[k];else S.av[k]=v;save();paintAv();const rot=((D.aval||[]).find(a=>a.id===id&&a.item==item)||{}).rot||('item '+item);toast(S.av[k]?'Anotado: '+rot+' (§ '+D.num[id]+') — '+(v==='sim'?'aplicar a mudança':'deixar como está')+'. No fim, "Salvar no PC".':'Decisão de '+rot+' desfeita.')}
+function paintAv(){S.av=S.av||{};$$('.av button').forEach(b=>{const q=b.dataset.av.split('|');b.classList.toggle('on',S.av[q[0]+'|'+q[1]]===q[2])})}
+function summary(){const b=BASE&&D.bases[BASE];if(!b){$('#sum').innerHTML='Sem versão anterior para comparar.';return}
+ const ch=D.order.filter(id=>status(id)==='chg'),nw=D.order.filter(id=>status(id)==='new'),fnn=D.order.filter(id=>status(id)==='fn'),mcc=D.order.filter(id=>status(id)==='mec'),gone=Object.keys(b).filter(id=>!(id in D.cur));
+ const lk=ids=>ids.map(id=>'<a href="#'+id+'" onclick="go(\''+id+'\');return false">§ '+D.num[id]+'</a>').join(' ');
+ $('#sum').innerHTML='<b>Desde a v'+BASE+':</b> '+ch.length+' alterado(s) '+lk(ch)+(nw.length?' · '+nw.length+' novo(s) '+lk(nw):'')+(mcc.length?' · '+mcc.length+' só com número, data ou grafia (revisão em bloco, abaixo)':'')+(fnn.length?' · '+fnn.length+' só com a numeração das notas (revisão em bloco, abaixo)':'')+(gone.length?' · '+gone.length+' saiu/saíram (no fim da página)':'')+
+  '<div class="legend" style="margin-top:6px"><span style="background:var(--prop)">amarelo</span>proposta <span style="outline:1px solid var(--okb)">contorno verde</span>aprovado (OK) <span style="border-left:4px solid var(--chg)">faixa azul</span>alterado <span style="border-left:4px solid var(--new)">faixa verde</span>novo</div>'+pendSum()+avSum();
+ const g=$('#gone');if(gone.length){g.style.display='block';g.innerHTML='<b>Saíram desde a v'+BASE+':</b>'+gone.map(id=>'<p><del>'+esc(b[id])+'</del></p>').join('')}else g.style.display='none'}
+function avSum(){if(!D.aval||!D.aval.length)return '';const vis={};const its=D.aval.filter(a=>vis[a.rot]?false:(vis[a.rot]=1)).sort((x,y)=>(+x.rot.slice(1))-(+y.rot.slice(1)));
+ return '<div class="legend" style="margin-top:6px"><b>Para avaliar ('+its.length+'):</b> '+its.map(a=>'<a href="#av-'+a.id+'-'+a.item+'" onclick="go(\''+a.id+'\');return false">'+a.rot+' · § '+D.num[a.id]+'</a>').join(' ')+' <span class="avtag">sai</span>sairia <span class="avtag e">entra</span>entraria <i>(a peça só muda com "Aplicar a mudança")</i></div>'}
+function go(id){const e=$('#'+id);if(!e)return;e.scrollIntoView({behavior:'smooth',block:'center'});e.classList.add('focus');setTimeout(()=>e.classList.remove('focus'),1600)}
+let CUR=-1;
+function nextChg(d){const ids=D.order.filter(id=>status(id)&&status(id)!=='fn'&&status(id)!=='mec');if(!ids.length){toast('Nada alterado desde a v'+BASE+'.');return}
+ const y=window.scrollY+120;let k;
+ if(d>0){k=ids.findIndex(id=>$('#'+id).getBoundingClientRect().top+window.scrollY>y+5);if(k<0)k=0}
+ else{const rev=[...ids].reverse();const r=rev.findIndex(id=>$('#'+id).getBoundingClientRect().top+window.scrollY<y-5);k=r<0?ids.length-1:ids.length-1-r}
+ go(ids[k])}
+function setBase(v){BASE=v;renderAll()}
+function toggleMk(){MK=!MK;$('#bmk').textContent='Marcas: '+(MK?'ligadas':'desligadas');$('#bmk').classList.toggle('on',!MK);renderAll()}
+function setFilter(v){document.body.classList.remove('only-chg','only-cm','only-pend','only-av');if(v)document.body.classList.add(v)}
+let LR=false,MK0=true;
+function toggleLeitura(on){LR=(on===undefined)?!LR:on;document.body.classList.toggle('leitura',LR);
+ if(LR){MK0=MK;MK=false;setFilter('');const f=$('#flt');if(f)f.value=''}else{MK=MK0}
+ $('#blr').textContent=LR?'Sair do modo leitura':'Modo leitura';renderAll();try{localStorage.setItem('exemplo_exemplo_resposta_leitura',LR?'1':'0')}catch(e){}}
+function toggleNotes(){NOTES=!NOTES;$$('details.nt').forEach(d=>d.open=NOTES);$('#bnt').textContent='Notas: '+(NOTES?'abertas':'fechadas')}
+function tgBefore(id){$('#bf-'+id).classList.toggle('show')}
+// popover "antes" no selo
+const pop=$('#pop');
+document.addEventListener('mouseover',e=>{const b=e.target.closest('.chip.c');if(!b||matchMedia('(hover: none)').matches)return;const id=b.dataset.b;
+ pop.innerHTML='<b>Antes (v'+BASE+'):</b>\n'+esc(D.bases[BASE][id]);pop.style.display='block';
+ const r=b.getBoundingClientRect();pop.style.left=Math.min(r.right+8,window.innerWidth-pop.offsetWidth-10)+'px';pop.style.top=Math.max(10,Math.min(r.top,window.innerHeight-pop.offsetHeight-10))+'px'});
+document.addEventListener('mouseout',e=>{if(e.target.closest('.chip.c'))pop.style.display='none'});
+document.addEventListener('click',e=>{const b=e.target.closest('.chip.c');if(b){tgBefore(b.dataset.b)}});
+// ---------- seleção de trecho ----------
+const selbar=$('#selbar');let SEL=null;
+function plainAll(){return D.order.map(id=>D.cur[id].replace(/\*\*|\{\/?[uig]\}/g,'')).join('\n')}
+function norm(s){return s.replace(/\s+/g,' ').trim()}
+function count(q){const all=norm(plainAll());if(!q)return 0;let c=0,i=0;while((i=all.indexOf(q,i))>=0){c++;i+=q.length}return c}
+// Dr., 06/12/2026: "tem que fazer um rastreável na mínima palavra": o comentário guarda em qual vez o trecho aparece no § e as palavras em volta
+function plano(el,rng){const r=document.createRange();r.selectNodeContents(el);if(rng)r.setEnd(rng.startContainer,rng.startOffset);const f=r.cloneContents();f.querySelectorAll('del,.ent,.avtag,sup.fn').forEach(x=>x.remove());return f.textContent}
+const LET=/[A-Za-zÀ-ÿ0-9]/;
+function achar(t,q,de){let i=de||0;while((i=t.indexOf(q,i))>=0){const a=LET.test(q[0])&&i>0&&LET.test(t[i-1]),z=LET.test(q[q.length-1])&&LET.test(t[i+q.length]||'');if(!a&&!z)return i;i+=1}return -1}
+function lugar(el,rng,q){const tudo=norm(plano(el)),antes=plano(el,rng),pos=norm(antes+'x').length-1;const ix=[];let i=0;while((i=achar(tudo,q,i))>=0){ix.push(i);i+=1}
+ let k=0,best=1e9;ix.forEach((v,j)=>{const dd=Math.abs(v-pos);if(dd<best){best=dd;k=j}});const at=ix.length?ix[k]:Math.max(0,pos);return {k,ctx:[tudo.slice(Math.max(0,at-60),at),tudo.slice(at+q.length,at+q.length+60)]}}
+function onSel(){const s=window.getSelection();if(!s||s.isCollapsed){selbar.style.display='none';SEL=null;return}
+ const a=s.anchorNode&&(s.anchorNode.nodeType===1?s.anchorNode:s.anchorNode.parentElement);const blk=a&&a.closest('.blk');
+ const txt=a&&a.closest('.txt');if(!blk||!txt){selbar.style.display='none';SEL=null;return}
+ const fr=s.getRangeAt(0).cloneContents();fr.querySelectorAll('del,.ent').forEach(x=>x.remove());const q=norm(fr.textContent);
+ if(q.length<2){selbar.style.display='none';return}
+ const id=blk.dataset.id,c=count(q),lg=lugar(txt,s.getRangeAt(0),q);SEL={id,q,k:lg.k,ctx:lg.ctx};
+ selbar.innerHTML='<span class="u">§ '+D.num[id]+' · '+(c<=1?'trecho único na peça ✓':'lugar exato guardado: '+(lg.k+1)+'ª vez neste §, em «…'+esc(lg.ctx[0].slice(-25))+'['+esc(q)+']'+esc(lg.ctx[1].slice(0,25))+'…»')+'</span>'+
+  '<button onmousedown="event.preventDefault()" onclick="compose(SEL.id,SEL.q,null,SEL)">Comentar este trecho</button><button onmousedown="event.preventDefault()" onclick="copyRef()">Copiar referência</button>';
+ selbar.style.display='block';
+ if(matchMedia('(hover: none)').matches||window.innerWidth<700){selbar.style.left='50%';selbar.style.transform='translateX(-50%)';selbar.style.bottom='14px';selbar.style.top='auto'}
+ else{const r=s.getRangeAt(0).getBoundingClientRect();selbar.style.transform='none';selbar.style.bottom='auto';selbar.style.left=Math.max(8,Math.min(r.left,window.innerWidth-selbar.offsetWidth-8))+'px';
+  let top=r.top-selbar.offsetHeight-8;if(top<70)top=r.bottom+8;top=Math.max(70,Math.min(top,window.innerHeight-selbar.offsetHeight-8));selbar.style.top=top+'px'}}
+document.addEventListener('selectionchange',()=>{clearTimeout(onSel._t);onSel._t=setTimeout(onSel,120)});
+async function copyRef(){if(!SEL)return;const t='§ '+D.num[SEL.id]+' — "'+SEL.q+'"';try{await navigator.clipboard.writeText(t);toast('Referência copiada.')}catch(e){prompt('Copie:',t)}}
+// ---------- comentários ----------
+function compose(id,q,editIdx,lg){selbar.style.display='none';try{window.getSelection().removeAllRanges()}catch(e){}const box=$('#cm-'+id);const old=box.querySelector('.cmp');if(old)old.remove();
+ const c=editIdx!=null?S.cms[editIdx]:null;const d=document.createElement('div');d.className='cmp';
+ d.innerHTML=(q||(c&&c.q)?'<q>“'+esc(q||c.q)+'”</q>':'<q>parágrafo inteiro (§ '+D.num[id]+')</q>')+'<textarea placeholder="Seu comentário"></textarea><div class="b"><button class="p">Salvar comentário</button><button>Cancelar</button></div>';
+ box.prepend(d);const ta=d.querySelector('textarea');if(c)ta.value=c.t;ta.focus();setTimeout(()=>{ta.focus();try{ta.setSelectionRange(ta.value.length,ta.value.length)}catch(e){}},30);
+ d.querySelector('.p').onclick=()=>{const t=ta.value.trim();if(!t){d.remove();return}
+  if(c){c.t=t;c.em=new Date().toISOString()}else S.cms.push(Object.assign({id,q:q||'',t,em:new Date().toISOString()},lg&&lg.q===q?{k:lg.k,ctx:lg.ctx}:{}));save();d.remove();paintCms();toast('Comentário guardado no § '+D.num[id]+'.')};
+ d.querySelectorAll('button')[1].onclick=()=>d.remove()}
+function delCm(k){if(!confirm('Apagar este comentário?'))return;S.cms.splice(k,1);save();paintCms()}
+function ckey(c){return c.id+'|'+norm(c.t).slice(0,80)}
+function apv(c){return (D.aplic||{})[ckey(c)]}
+function paintCms(){$$('.cms').forEach(b=>b.querySelectorAll('.cm').forEach(x=>x.remove()));$$('.blk').forEach(b=>b.classList.remove('hascm'));
+ S.cms.forEach((c,k)=>{const box=$('#cm-'+c.id);if(!box)return;const d=document.createElement('div');const av=apv(c);d.className='cm'+(av?' ap':'');
+  d.innerHTML='<button class="x" title="apagar" onclick="delCm('+k+')">✕</button>'+(av?'<span class="apl">aplicado na v'+av+'</span>':'')+(c.q?'<q>“'+esc(c.q)+'”'+(c.ctx?' <small>em «…'+esc(c.ctx[0].slice(-30))+'['+esc(c.q)+']'+esc(c.ctx[1].slice(0,30))+'…»</small>':'')+'</q>':'<q>parágrafo inteiro</q>')+esc(c.t)+'<button class="ed" onclick="compose(\''+c.id+'\',\'\','+k+')">editar</button>';
+  box.appendChild(d);if(!av)$('#'+c.id).classList.add('hascm')});
+ D.order.forEach(id=>{markQuotes(id);const okb=$('#ok-'+id),on=isOk(id),mud=!!st0(id);okb.classList.toggle('on',on);okb.classList.toggle('need',!on&&mud);okb.textContent=on?(mud?'Mudança aprovada ✓':'OK ✓'):(mud?'Aprovar a mudança':'OK');$('#'+id).classList.toggle('okd',on)});
+ const orf=S.cms.map((c,k)=>[c,k]).filter(x=>!D.order.includes(x[0].id)&&!apv(x[0])),ob=$('#orf');
+ if(ob){if(orf.length){ob.style.display='block';ob.innerHTML='<b>Comentários seus em parágrafos que saíram ('+orf.length+'):</b> não se perdem. Continuam no arquivo de comentários até você dizer que podem sair.'+orf.map(x=>'<p>['+esc(x[0].id)+'] '+esc(x[0].t)+' <button onclick="delCm('+x[1]+')">Pode sair</button></p>').join('')}else ob.style.display='none'}
+ const na=S.cms.filter(apv).length,n=S.cms.length-na,o=D.order.filter(isOk).length;$('#cc').textContent=n+(n==1?' comentário':' comentários')+(na?' · '+na+' já aplicado(s)':'')+(o?' · '+o+' OK':'')}
+function markQuotes(id){const p=$('#t-'+id);if(!p)return;p.querySelectorAll('mark.cq').forEach(m=>m.replaceWith(...m.childNodes));p.normalize();
+ S.cms.filter(c=>c.id===id&&c.q).forEach(c=>{const w=document.createTreeWalker(p,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest('del,.ent,.avtag,sup.fn')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+  let n,vez=0;while(n=w.nextNode()){let i=-1,f=0;while((i=achar(n.nodeValue,c.q,f))>=0){if(vez===(c.k||0)){const r=document.createRange();r.setStart(n,i);r.setEnd(n,i+c.q.length);const m=document.createElement('mark');m.className='cq';m.title=c.t;r.surroundContents(m);return}vez++;f=i+1}}})}
+function hsh(t){let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return String(h)}
+function st0(id){const b=D.baseDefault&&D.bases[D.baseDefault];if(!b)return '';if(!(id in b))return 'new';return tipo(b[id],D.cur[id])}
+function okFn(){S.okh=S.okh||{};const ids=D.order.filter(id=>(st0(id)==='fn'||st0(id)==='mec')&&!isOk(id));ids.forEach(id=>{S.okh[id]=hsh(D.cur[id]);S.ok[id]=true});save();paintCms();summary();toast(ids.length+' parágrafo(s) aprovado(s) em bloco.')}
+function isOk(id){const h=(S.okh||{})[id];if(h)return h===hsh(D.cur[id]);return !!S.ok[id]&&st0(id)===''}
+function ok(id){S.okh=S.okh||{};if(isOk(id)){delete S.okh[id];delete S.ok[id]}else{S.okh[id]=hsh(D.cur[id]);S.ok[id]=true}save();paintCms();summary()}
+function okAll(){S.okh=S.okh||{};const ids=D.order.filter(id=>st0(id)&&st0(id)!=='fn'&&st0(id)!=='mec'&&!isOk(id));if(!ids.length){toast('Não há mudança à espera de OK.');return}ids.forEach(id=>{S.okh[id]=hsh(D.cur[id]);S.ok[id]=true});save();paintCms();summary();toast(ids.length+' mudança(s) aprovada(s).')}
+function pendSum(){const ids=D.order.filter(id=>st0(id)&&st0(id)!=='fn'&&st0(id)!=='mec'&&!isOk(id)),fs=D.order.filter(id=>st0(id)==='fn'&&!isOk(id)),ms=D.order.filter(id=>st0(id)==='mec'&&!isOk(id));if(!D.baseDefault)return '';
+ const bd=D.bases[D.baseDefault],rot={conta:'número, conta ou data',grafia:'grafia'};
+ const lin=id=>{const m=mecDe(bd[id],D.cur[id]);return '<li><a href="#'+id+'" onclick="go(\''+id+'\');return false">§ '+D.num[id]+'</a> <small>('+m.tipos.map(x=>rot[x]).join(' e ')+')</small>: '+m.grupos.map(g=>(g[2]?'<small>…'+esc(g[2])+'</small> ':'')+(g[0].trim()?'<del>'+esc(semMarca(g[0]))+'</del>':'<i>nada</i>')+' → '+(g[1].trim()?'<ins>'+esc(semMarca(g[1]))+'</ins>':'<i>nada</i>')+(g[3]?' <small>'+esc(g[3])+'…</small>':'')).join('; ')+'</li>'};
+ const lk=x=>x.map(id=>'<a href="#'+id+'" onclick="go(\''+id+'\');return false">§ '+D.num[id]+'</a>').join(' ');
+ return '<div class="legend" style="margin-top:6px"><b>Mudanças à espera do seu OK ('+ids.length+'):</b> '+lk(ids)+(ids.length?' <button class="okall" onclick="okAll()">Aprovar todas as mudanças</button>':' nenhuma')+'</div>'+
+  ((fs.length||ms.length)?'<div class="legend fnbox" style="margin-top:6px"><b>Revisão em bloco ('+(fs.length+ms.length)+'):</b> parágrafos em que só mudou número, conta, data, grafia ou numeração de nota. Ficam fora do OK um a um. Confira o antes e o depois e aprove todos de uma vez.'+
+   (ms.length?'<ul class="mecl">'+ms.map(lin).join('')+'</ul>':'')+
+   (fs.length?'<div><b>Só a numeração das notas de rodapé ('+fs.length+'):</b> '+lk(fs)+'. O texto não mudou; o número novo da nota aparece em <sup class="fn fnnovo">verde</sup>.</div>':'')+
+   '<button class="okall" onclick="okFn()">Conferi: aprovar em bloco</button></div>':'')}
+function txt(){const L=['Comentários do Dr. — Resposta à acusação (exemplo, sem cliente real) EXEMPLO — versão '+D.v+' — '+new Date().toLocaleString('pt-BR'),''];
+ const avk=Object.keys(S.av||{}).filter(k=>(D.aval||[]).some(a=>a.id+'|'+a.item===k));if(avk.length){L.push('Para avaliar:');const rk=k=>{const q=k.split('|');return ((D.aval||[]).find(a=>a.id===q[0]&&a.item==q[1])||{}).rot||('item '+q[1])};avk.sort((x,y)=>(+rk(x).slice(1))-(+rk(y).slice(1))).forEach(k=>{const q=k.split('|');L.push('  '+rk(k)+' (§ '+D.num[q[0]]+'; item '+q[1]+'): '+(S.av[k]==='sim'?'APLICAR A MUDANÇA':'DEIXAR COMO ESTÁ'))});L.push('')}
+ const nap=S.cms.filter(apv).length;if(nap)L.push(nap+' comentário(s) já aplicado(s) em versões anteriores não entram neste arquivo.','');
+ D.order.forEach(id=>{const cs=S.cms.filter(c=>c.id===id&&!apv(c));if(!cs.length&&!isOk(id))return;L.push('§ '+D.num[id]+' ['+id+']'+(isOk(id)?' — OK':''));
+  cs.forEach(c=>{L.push('  trecho: '+(c.q?'"'+c.q+'"'+(c.ctx?' — '+((c.k||0)+1)+'ª vez neste §, em «…'+c.ctx[0].slice(-50)+'['+c.q+']'+c.ctx[1].slice(0,50)+'…»':''):'(parágrafo inteiro)'));L.push('  comentário: '+c.t.replace(/\n/g,'\n  '))});L.push('')});
+ const orph=S.cms.filter(c=>!D.order.includes(c.id)&&!apv(c));if(orph.length){L.push('Em parágrafos que saíram desta versão:');orph.forEach(c=>L.push('  ['+c.id+'] '+(c.q?'trecho: "'+c.q+'" — ':'')+c.t.replace(/\n/g,'\n  ')));L.push('')}
+ return L.join('\n')}
+async function copiar(){const t=txt();try{await navigator.clipboard.writeText(t);toast('Copiado. Cole na conversa.')}catch(e){prompt('Copie o texto:',t)}}
+async function salvar(){const t=txt(),nm='COMENTARIOS_EXEMPLO_RESPOSTA_v'+D.v+'.txt';
+ if(window.showSaveFilePicker){try{const h=await showSaveFilePicker({suggestedName:nm,types:[{description:'Texto',accept:{'text/plain':['.txt']}}]});const w=await h.createWritable();await w.write(t);await w.close();toast('Salvo. Me avise na conversa.');return}catch(e){if(e.name==='AbortError')return}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'}));a.download=nm;a.click();toast('Baixado em Downloads. Mova para a pasta de exemplo ou cole na conversa.')}
+document.addEventListener('keydown',e=>{if(/TEXTAREA|INPUT|SELECT/.test(document.activeElement.tagName)||document.activeElement.isContentEditable||document.body.classList.contains('editor'))return;if(e.key==='n')nextChg(1);if(e.key==='p')nextChg(-1)});
+(function init(){const s=$('#base');Object.keys(D.bases).sort((a,b)=>b-a).forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent='v'+v+(v===D.baseDefault?' (última aprovada)':'');s.appendChild(o)});
+ if(D.baseDefault)s.value=D.baseDefault;renderAll();try{if(localStorage.getItem('exemplo_exemplo_resposta_leitura')==='1')toggleLeitura(true)}catch(e){}})();
+</script>
+<script>
+// ================= modo editor =================
+(function(){
+const P=()=>document.getElementById('edpaper');
+const q=(s,r)=>Array.from((r||document).querySelectorAll(s));
+const EKEY='ed_'+D.peca+'_v'+D.v;
+let ED=false, BUILT=false, LASTB=null, UNDO=[], REDO=[], LAST='', TMR=null, NID=0, AID=0, BASE0={}, ORIG={};
+D.blocks.forEach(b=>{if(b.id)ORIG[b.id]=b});
+function tip(m){toast(m)}
+function roman(n){const M=[[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']];let s='';M.forEach(([v,r])=>{while(n>=v){s+=r;n-=v}});return s}
+function s2h(t,id){let h=esc(t);
+ h=h.replace(/\[\[(n\d+)\]\]/g,(m,k)=>'<sup class="fn" contenteditable="false" data-k="'+m+'">'+(((D.fn[id]||{})[k]||['*'])[0])+'</sup>');
+ h=h.replace(/\[\[\^(\d+)\]\]/g,(m,n)=>'<sup class="fn" contenteditable="false" data-k="'+m+'">'+n+'</sup>');
+ h=h.replace(/\{u\}([\s\S]+?)\{\/u\}/g,'<u>$1</u>').replace(/\{i\}([\s\S]+?)\{\/i\}/g,'<i>$1</i>').replace(/\{g\}([\s\S]+?)\{\/g\}/g,'<mark>$1</mark>').replace(/\*\*([^*]+?)\*\*/g,'<b>$1</b>');
+ return h}
+// ---------- do DOM para o texto da fonte ----------
+function inl(n,f){
+ if(n.nodeType===3)return n.nodeValue.replace(/ /g,' ').replace(/[\r\n\t]+/g,' ');
+ if(n.nodeType!==1)return '';
+ const c=n.classList,tag=n.tagName;
+ if(tag==='SUP'&&n.dataset.k)return n.dataset.k;
+ if(c.contains('ref'))return n.textContent;
+ if(c.contains('al'))return (n.dataset.st==='b'&&!f.b)?'**'+n.textContent+'**':n.textContent;
+ if(tag==='BR')return ' ';
+ const cs=n.style||{};
+ const nb=!f.b&&(tag==='B'||tag==='STRONG'||/^(bold|[6-9]00)$/.test(cs.fontWeight||''));
+ const ni=!f.i&&(tag==='I'||tag==='EM'||cs.fontStyle==='italic');
+ const nu=!f.u&&(tag==='U'||/underline/.test((cs.textDecoration||'')+(cs.textDecorationLine||'')));
+ const ng=!f.g&&tag==='MARK';
+ const f2={b:f.b||nb,i:f.i||ni,u:f.u||nu,g:f.g||ng};let s='';
+ n.childNodes.forEach(ch=>{s+=inl(ch,f2)});
+ if(tag==='DIV'||tag==='P')s+=' ';
+ const w=(o,x,cl)=>{const m=x.match(/^(\s*)([\s\S]*?)(\s*)$/);return m[2]?m[1]+o+m[2]+cl+m[3]:x};
+ if(nu)s=w('{u}',s,'{/u}');if(ni)s=w('{i}',s,'{/i}');if(ng)s=w('{g}',s,'{/g}');if(nb)s=w('**',s,'**');
+ return s}
+function nrm(s){return s.replace(/\*\*\*\*/g,'').replace(/\{\/u\}\{u\}|\{\/i\}\{i\}|\{\/g\}\{g\}/g,'').replace(/\s+/g,' ').trim()}
+function serBlk(e){
+ if(e.classList.contains('fx'))return {k:+e.dataset.k};
+ if(e.classList.contains('p'))return {id:e.dataset.id,tipo:'p',txt:nrm(inl(e.querySelector('.ep'),{})),de:e.dataset.de||''};
+ const t=e.classList.contains('h2')?'h2':'h3';
+ return {id:e.dataset.id,tipo:t,txt:nrm(e.querySelector('.hn').textContent+e.querySelector('.ht').textContent),num:e.dataset.num==='1'?1:0,de:e.dataset.de||''}}
+function ser(){return q('#edpaper .eb').map(serBlk)}
+// ---------- montar ----------
+function mkFx(x){const d=document.createElement('div');d.className='eb fx';d.dataset.k=x.k;d.dataset.t=(D.blocks[x.k]||{}).tipo||'';
+ const mk=document.querySelector('#paper .bi[data-bi="'+x.k+'"]'),el=mk&&mk.nextElementSibling;
+ const tipo=(D.blocks[x.k]||{}).tipo;
+ if(tipo==='pend'||!el||el.classList.contains('bi')){d.style.display='none';return d}
+ const c=el.cloneNode(true);c.removeAttribute('id');q('[id]',c).forEach(n=>n.removeAttribute('id'));d.appendChild(c);return d}
+function mkP(x){const d=document.createElement('div');d.className='eb p';d.dataset.id=x.id;d.dataset.de=x.de||'';
+ d.innerHTML='<div class="eg ui"><span class="pn">§</span></div><div class="ep" contenteditable="true" spellcheck="true"></div>';
+ d.querySelector('.ep').innerHTML=s2h(x.txt||'',x.de||x.id);return d}
+function mkH(x){const d=document.createElement('div');d.className='eb '+x.tipo;d.dataset.id=x.id;d.dataset.de=x.de||'';
+ const m=(x.tipo==='h2'?/^([IVXLC]+)\.\s+([\s\S]*)$/:/^(\d+)\.\s+([\s\S]*)$/).exec(x.txt||'');
+ const num=x.num===undefined?!!m:!!x.num;d.dataset.num=num?'1':'0';
+ const h=document.createElement(x.tipo);const a=document.createElement('span');a.className='hn';a.contentEditable='false';
+ const b=document.createElement('span');b.className='ht';b.contentEditable='true';b.spellcheck=true;b.textContent=m?m[2]:(x.txt||'');
+ h.appendChild(a);h.appendChild(b);d.appendChild(h);return d}
+function newId(){NID++;return 'e'+NID}
+function build(st){const p=P();p.textContent='';NID=0;AID=0;
+ st.forEach(x=>{const m=/^e(\d+)$/.exec(x.id||'');if(m)NID=Math.max(NID,+m[1])});
+ st.forEach(x=>{p.appendChild(x.tipo==='p'?mkP(x):(x.tipo==='h2'||x.tipo==='h3')?mkH(x):mkFx(x))});
+ q('#edpaper .ep').forEach(tokAl);fixAl();renumber();tokRefs();renumber()}
+function inicial(){return D.blocks.map(b=>b.id?{id:b.id,tipo:b.tipo,txt:b.txt,de:''}:{k:b.k})}
+// ---------- alíneas ----------
+function mkAl(st,txt,start){const s=document.createElement(st==='b'?'b':'span');s.className='al';s.contentEditable='false';s.dataset.st=st;s.dataset.aid='a'+(++AID);s.dataset.l0=txt.replace(/[()]/g,'');if(start)s.dataset.start='1';s.textContent=txt;return s}
+function tokAl(ep){q('b',ep).forEach(b=>{const m=/^\(([a-z])\)$/.exec(b.textContent);if(m&&!b.classList.contains('al'))b.replaceWith(mkAl('b',b.textContent,m[1]==='a'))});
+ const f=ep.firstChild;if(f&&f.nodeType===3){const m=/^([a-z])\)\s/.exec(f.nodeValue),m2=/^\(([a-z])\)\s/.exec(f.nodeValue);if(m){f.splitText(2);f.replaceWith(mkAl('p',m[1]+')',m[1]==='a'))}else if(m2){f.splitText(3);f.replaceWith(mkAl('q','('+m2[1]+')',m2[1]==='a'))}}}
+function fixAl(){const cnt={b:0,p:0,q:0};q('#edpaper .al').forEach(a=>{const st=a.dataset.st;if(a.dataset.start==='1')cnt[st]=0;const L=String.fromCharCode(97+Math.min(cnt[st],25));
+  if(a.dataset.l0!==L){if(st==='b'){const b=document.createElement('b');b.textContent=a.textContent;a.replaceWith(b)}else a.replaceWith(document.createTextNode(a.textContent))}else cnt[st]++})}
+// ---------- números ----------
+let LBL={};
+function renumber(){let c2=0,c3=0,n=0;LBL={};const cnt={b:0,p:0,q:0};
+ q('#edpaper .eb').forEach(e=>{
+  if(e.classList.contains('h2')){c3=0;if(e.dataset.num==='1'){c2++;const r=roman(c2);e.querySelector('.hn').textContent=r+'. ';LBL[e.dataset.id]=r}else{e.querySelector('.hn').textContent='';LBL[e.dataset.id]=''}}
+  else if(e.classList.contains('h3')){if(e.dataset.num==='1'){c3++;e.querySelector('.hn').textContent=c3+'. ';LBL[e.dataset.id]=String(c3)}else{e.querySelector('.hn').textContent='';LBL[e.dataset.id]=''}}
+  else if(e.classList.contains('p')){n++;e.querySelector('.pn').textContent='§ '+n;
+   q('.al',e).forEach(a=>{const st=a.dataset.st;if(a.dataset.start==='1')cnt[st]=0;const L=String.fromCharCode(97+Math.min(cnt[st],25));cnt[st]++;a.textContent=st==='p'?L+')':'('+L+')';LBL[a.dataset.aid]=L})}});
+ q('#edpaper .ref').forEach(r=>{const k=r.dataset.h||r.dataset.a;const v=LBL[k];const bad=!(k in LBL)||v==='';r.textContent=bad?'?':v;r.classList.toggle('bad',bad);r.title=bad?'Remissão a um título ou alínea que saiu: corrija à mão':'Número automático: acompanha o título'})}
+// ---------- remissões ("cap. IV", "item 2 deste capítulo", alínea "g") ----------
+function tnodes(ep){const w=document.createTreeWalker(ep,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest('.ref,.al,sup')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});const a=[];let n;while(n=w.nextNode())a.push(n);return a}
+function wrapPieces(node,pcs){pcs.sort((x,y)=>y.s-x.s).forEach(pc=>{const t=node.splitText(pc.s);t.splitText(pc.e-pc.s);const sp=document.createElement('span');sp.className='ref';sp.contentEditable='false';if(pc.h)sp.dataset.h=pc.h;if(pc.a)sp.dataset.a=pc.a;sp.textContent=t.nodeValue;t.replaceWith(sp)})}
+function tokRefs(){const R2={},H3={},ORD=[],AL={};let ch='';
+ q('#edpaper .eb').forEach(e=>{
+  if(e.classList.contains('h2')){ch=e.dataset.id;if(e.dataset.num==='1'){R2[LBL[ch]]=ch;ORD.push(ch)}}
+  else if(e.classList.contains('h3')){if(ch&&e.dataset.num==='1')(H3[ch]=H3[ch]||{})[LBL[e.dataset.id]]=e.dataset.id}
+  else if(e.classList.contains('p')){e.dataset.ch=ch;q('.al',e).forEach(a=>{((AL[ch]=AL[ch]||{})[a.dataset.l0]=(AL[ch][a.dataset.l0]||[])).push(a.dataset.aid)})}});
+ const eps=q('#edpaper .eb.p');
+ eps.forEach(e=>{tnodes(e.querySelector('.ep')).forEach(nd=>{const re=/(caps?\.|[Cc]apítulos?)\s((?:[IVXLC]+)(?:(?:,\s|\se\s)[IVXLC]+)*)(?![\wÀ-ÿ])/g;let m;const pcs=[];
+   while(m=re.exec(nd.nodeValue)){const off=m.index+m[1].length+1;const r2=/[IVXLC]+/g;let k;while(k=r2.exec(m[2])){if(R2[k[0]])pcs.push({s:off+k.index,e:off+k.index+k[0].length,h:R2[k[0]]})}}
+   if(pcs.length)wrapPieces(nd,pcs)})});
+ const ctx=(e,nd,idx,suf)=>{const pv=nd.previousSibling;if(idx===2&&nd.nodeValue.slice(0,2)===', '&&pv&&pv.nodeType===1&&pv.classList.contains('ref')&&pv.dataset.h&&ORD.includes(pv.dataset.h))return pv.dataset.h;
+  if(suf&&/anterior/.test(suf)){const i=ORD.indexOf(e.dataset.ch);return i>0?ORD[i-1]:''}return e.dataset.ch};
+ eps.forEach(e=>{tnodes(e.querySelector('.ep')).forEach(nd=>{const pcs=[];let m;
+   const ri=/\b(item|itens)\s(\d+(?:(?:,\s|\se\s)\d+)*)(\sdeste capítulo|\sdo capítulo anterior)?/g;
+   while(m=ri.exec(nd.nodeValue)){const c=ctx(e,nd,m.index,m[3]);const off=m.index+m[1].length+1;const r2=/\d+/g;let k;while(k=r2.exec(m[2])){const id=(H3[c]||{})[k[0]];if(id)pcs.push({s:off+k.index,e:off+k.index+k[0].length,h:id})}}
+   const ra=/(alíneas?)\s"([a-z])"/g;
+   while(m=ra.exec(nd.nodeValue)){const pv=nd.previousSibling;if(!(m.index===2&&nd.nodeValue.slice(0,2)===', '&&pv&&pv.nodeType===1&&pv.classList.contains('ref')&&pv.dataset.h))continue;const c=pv.dataset.h;const ids=(AL[c]||{})[m[2]]||[];if(ids.length===1){const s=m.index+m[1].length+2;pcs.push({s:s,e:s+1,a:ids[0]})}}
+   if(pcs.length)wrapPieces(nd,pcs)})})}
+// ---------- estado, desfazer, guardar ----------
+function paint(st){let mod=0,novo=0;const vivos=new Set();
+ q('#edpaper .eb').forEach((e,i)=>{if(e.classList.contains('fx'))return;const x=st[i];vivos.add(x.id);const o=BASE0[x.id];const nv=!o;const md=!nv&&o!==x.txt;
+  e.classList.toggle('novo',nv);e.classList.toggle('mod',md);if(nv)novo++;else if(md)mod++});
+ const fora=Object.keys(BASE0).filter(id=>!vivos.has(id)).length;
+ const ordem=st.filter(x=>x.id&&BASE0[x.id]!==undefined).map(x=>x.id).join()!==Object.keys(BASE0).filter(id=>vivos.has(id)).join();
+ const el=document.getElementById('edst');
+ if(el)el.textContent=(mod||novo||fora||ordem)?('Edição: '+mod+' alterado(s) · '+novo+' novo(s) · '+fora+' excluído(s) ou juntado(s)'+(ordem?' · ordem mudou':'')+' · guardada neste navegador às '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'. Falta "Salvar edição" para ir ao Word e ao PDF.'):'Sem edição ainda: o texto é o da versão '+D.v+'.';
+ return {mod,novo,fora,ordem}}
+function commit(){clearTimeout(TMR);TMR=null;if(!BUILT)return;const st=ser(),s=JSON.stringify(st);
+ if(s!==LAST){UNDO.push(LAST);if(UNDO.length>300)UNDO.shift();REDO.length=0;LAST=s;try{localStorage.setItem(EKEY,JSON.stringify({v:D.v,em:new Date().toISOString(),st:st}))}catch(e){}}
+ paint(st)}
+function pre(){if(TMR)commit()}
+function changed(now){renumber();if(now)commit();else{clearTimeout(TMR);TMR=setTimeout(commit,500)}}
+function restore(s){const y=window.scrollY;build(JSON.parse(s));LAST=s;try{localStorage.setItem(EKEY,JSON.stringify({v:D.v,em:new Date().toISOString(),st:JSON.parse(s)}))}catch(e){}paint(JSON.parse(s));window.scrollTo(0,y)}
+window.edUndo=function(){if(TMR)commit();if(!UNDO.length)return tip('Nada a desfazer.');REDO.push(LAST);restore(UNDO.pop())};
+window.edRedo=function(){if(TMR)commit();if(!REDO.length)return tip('Nada a refazer.');UNDO.push(LAST);restore(REDO.pop())};
+// ---------- seleção ----------
+function curBlk(){const s=getSelection();let n=s&&s.rangeCount?s.anchorNode:null;if(n){const e=n.nodeType===1?n:n.parentElement;const b=e&&e.closest('#edpaper .eb');if(b)LASTB=b}
+ return LASTB&&LASTB.isConnected?LASTB:null}
+function hl(){q('#edpaper .eb.cur').forEach(e=>e.classList.remove('cur'));const b=curBlk();if(b)b.classList.add('cur')}
+function caretIn(el){const s=getSelection();return s.rangeCount&&el.contains(s.anchorNode)}
+function setCaret(node,atEnd){const r=document.createRange();r.selectNodeContents(node);r.collapse(!atEnd);const s=getSelection();s.removeAllRanges();s.addRange(r)}
+function atStart(ep){const s=getSelection();if(!s.rangeCount||!s.isCollapsed)return false;const r=document.createRange();r.setStart(ep,0);r.setEnd(s.anchorNode,s.anchorOffset);const f=r.cloneContents();return f.textContent.length===0&&!f.querySelector('.al,.ref,sup')}
+// ---------- formatação ----------
+window.edFmt=function(cmd){pre();const b=curBlk();if(!b||!b.classList.contains('p')||!caretIn(b.querySelector('.ep')))return tip('Selecione um trecho dentro de um parágrafo.');
+ try{document.execCommand('styleWithCSS',false,false)}catch(e){}document.execCommand(cmd,false,null);changed(true)};
+function unwrap(el){el.replaceWith(...el.childNodes)}
+window.edGrifo=function(){pre();const b=curBlk(),ep=b&&b.querySelector('.ep'),s=getSelection();if(!ep||!caretIn(ep)||s.isCollapsed)return tip('Selecione o trecho a grifar.');
+ const r=s.getRangeAt(0);if(!ep.contains(r.endContainer))return tip('Selecione dentro de um só parágrafo.');
+ const a=(r.startContainer.nodeType===1?r.startContainer:r.startContainer.parentElement).closest('mark'),z=(r.endContainer.nodeType===1?r.endContainer:r.endContainer.parentElement).closest('mark');
+ if(a&&a===z){unwrap(a);ep.normalize();return changed(true)}
+ const fr=r.extractContents();q('mark',fr).forEach(unwrap);const m=document.createElement('mark');m.appendChild(fr);r.insertNode(m);
+ q('mark',ep).forEach(x=>{if(!x.textContent&&!x.querySelector('sup,.al,.ref'))x.remove()});s.removeAllRanges();const nr=document.createRange();nr.selectNodeContents(m);s.addRange(nr);changed(true)};
+window.edLimpar=function(){pre();const b=curBlk(),ep=b&&b.querySelector('.ep'),s=getSelection();if(!ep||!caretIn(ep)||s.isCollapsed)return tip('Selecione o trecho de que quer tirar a formatação.');
+ const r=s.getRangeAt(0);q('mark',ep).forEach(m=>{if(r.intersectsNode(m))unwrap(m)});document.execCommand('removeFormat',false,null);ep.normalize();changed(true)};
+// ---------- parágrafos e títulos ----------
+window.edSplit=function(){pre();const b=curBlk();const ep=b&&b.classList.contains('p')&&b.querySelector('.ep');if(!ep||!caretIn(ep))return tip('Clique dentro do parágrafo, no ponto em que ele deve ser dividido.');
+ const s=getSelection(),r=s.getRangeAt(0);r.collapse(true);const tail=document.createRange();tail.setStart(r.startContainer,r.startOffset);tail.setEnd(ep,ep.childNodes.length);
+ const fr=tail.extractContents();const nb=mkP({id:newId(),txt:'',de:b.dataset.de||(ORIG[b.dataset.id]?b.dataset.id:'')});const nep=nb.querySelector('.ep');
+ if(!ep.textContent.trim()&&!ep.querySelector('sup,.al,.ref')){ep.textContent='';ep.appendChild(fr);b.before(nb);nb.dataset.de='';setCaret(nep,false)}
+ else{if(!fr.textContent.trim()&&!fr.querySelector('sup,.al,.ref'))nb.dataset.de='';nep.appendChild(fr);b.after(nb);const f=nep.firstChild;if(f&&f.nodeType===3)f.nodeValue=f.nodeValue.replace(/^\s+/,'');const l=ep.lastChild;if(l&&l.nodeType===3)l.nodeValue=l.nodeValue.replace(/\s+$/,'');setCaret(nep,false)}
+ q('b:empty,i:empty,u:empty,mark:empty',b.parentNode).forEach(x=>x.remove());LASTB=nb;changed(true);hl()};
+window.edJoin=function(){pre();const b=curBlk();if(!b||!b.classList.contains('p'))return tip('Clique no parágrafo que deve subir.');const p=b.previousElementSibling;
+ if(!p||!p.classList.contains('p'))return tip('Só dá para juntar com um parágrafo que esteja logo acima.');
+ const a=p.querySelector('.ep'),c=b.querySelector('.ep');const sp=document.createTextNode(a.textContent&&c.textContent?' ':'');a.appendChild(sp);while(c.firstChild)a.appendChild(c.firstChild);b.remove();LASTB=p;
+ const r=document.createRange();r.setStartAfter(sp);r.collapse(true);const s=getSelection();s.removeAllRanges();s.addRange(r);a.focus();changed(true);hl()};
+window.edAdd=function(tipo){pre();const b=curBlk();if(!b)return tip('Clique primeiro no parágrafo que serve de referência.');let nb;
+ if(tipo==='p'){nb=mkP({id:newId(),txt:''});b.after(nb);setCaret(nb.querySelector('.ep'),false);nb.querySelector('.ep').focus()}
+ else{nb=mkH({id:newId(),tipo:tipo,txt:tipo==='h2'?'NOVO CAPÍTULO':'Novo tópico',num:1});b.before(nb);const t=nb.querySelector('.ht');const r=document.createRange();r.selectNodeContents(t);const s=getSelection();s.removeAllRanges();s.addRange(r);t.focus()}
+ LASTB=nb;changed(true);hl();nb.scrollIntoView({block:'center',behavior:'smooth'})};
+window.edAlinea=function(){pre();const b=curBlk();const ep=b&&b.classList.contains('p')&&b.querySelector('.ep');if(!ep||!caretIn(ep))return tip('Clique no ponto do parágrafo em que a alínea deve entrar.');
+ let prev=false,e=b;const antes=q('.al[data-st="b"]',ep).some(a=>{const r=getSelection().getRangeAt(0);return r.comparePoint(a,0)<0});
+ if(antes)prev=true;else{while((e=e.previousElementSibling)&&!e.classList.contains('h2')&&!e.classList.contains('h3')){if(e.querySelector&&e.querySelector('.al[data-st="b"]')){prev=true;break}}}
+ let estilo='b';const pe=b.previousElementSibling,pf=pe&&pe.classList.contains('p')&&pe.querySelector('.ep').firstChild;
+ if(atStart(ep)&&pf&&pf.nodeType===1&&pf.classList.contains('al')&&pf.dataset.st!=='b'){estilo=pf.dataset.st;prev=true}
+ const a=mkAl(estilo,estilo==='p'?'a)':'(a)',!prev);const r=getSelection().getRangeAt(0);r.collapse(true);const sp=document.createTextNode(' ');r.insertNode(sp);r.insertNode(a);const nr=document.createRange();nr.setStartAfter(sp);nr.collapse(true);const s=getSelection();s.removeAllRanges();s.addRange(nr);changed(true)};
+window.edNum=function(){pre();const b=curBlk();if(!b||!(b.classList.contains('h2')||b.classList.contains('h3')))return tip('Clique no título (capítulo ou tópico) cujo número quer ligar ou desligar.');b.dataset.num=b.dataset.num==='1'?'0':'1';changed(true)};
+function fimSecao(h){const nivel=h.classList.contains('h2')?2:3;const out=[h];let e=h;while((e=e.nextElementSibling)){if(e.classList.contains('h2')||(nivel===3&&e.classList.contains('h3')))break;if(e.classList.contains('fx')&&/^(meta|hdr|gap)$/.test(e.dataset.t))break;out.push(e)}return out}
+window.edMove=function(d){pre();const b=curBlk();if(!b)return tip('Clique no bloco que quer mover.');
+ if(b.classList.contains('h2')||b.classList.contains('h3')){const cls=b.classList.contains('h2')?'h2':'h3';const sec=fimSecao(b);let alvo=null;
+  if(d<0){let e=b;while((e=e.previousElementSibling)){if(e.classList.contains(cls)){alvo=e;break}if(cls==='h3'&&e.classList.contains('h2'))break}if(!alvo)return tip(cls==='h2'?'Este já é o primeiro capítulo.':'Este já é o primeiro tópico do capítulo.');sec.forEach(x=>alvo.before(x))}
+  else{const ult=sec[sec.length-1];let prox=ult.nextElementSibling;if(!prox||!prox.classList.contains(cls))return tip(cls==='h2'?'Este já é o último capítulo.':'Este já é o último tópico do capítulo.');const s2=fimSecao(prox);let ref=s2[s2.length-1];sec.forEach(x=>{ref.after(x);ref=x})}
+  changed(true);b.scrollIntoView({block:'center'});return tip((cls==='h2'?'Capítulo':'Tópico')+' movido com os seus parágrafos; os números foram corrigidos.')}
+ const o=d<0?b.previousElementSibling:b.nextElementSibling;if(!o)return;if(d<0)o.before(b);else o.after(b);changed(true);b.scrollIntoView({block:'center'})};
+window.edDel=function(){pre();const b=curBlk();if(!b||b.classList.contains('fx'))return tip('Clique no parágrafo ou no título que quer excluir.');const nx=b.nextElementSibling||b.previousElementSibling;b.remove();LASTB=nx;changed(true);hl();tip('Excluído. Para voltar: Desfazer (Ctrl+Z).')};
+// ---------- arquivo ----------
+function pacote(){if(TMR)commit();const st=ser();const out=st.map(x=>{if(!x.id)return x;const y=Object.assign({},x);if(BASE0[x.id]!==undefined&&BASE0[x.id]===x.txt){y.igual=1;y.txt=ORIG[x.id].txt}return y});
+ const r=paint(st);return JSON.stringify({tipo:'edicao-painel',peca:D.peca,versao:D.v,feito:new Date().toISOString(),resumo:r,blocos:out},null,1)}
+function nomeArq(){const d=new Date(),z=n=>String(n).padStart(2,'0');return 'EDICAO_'+D.peca+'_v'+D.v+'_'+d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'_'+z(d.getHours())+z(d.getMinutes())+'.json'}
+window.edSalvar=async function(){const t=pacote(),nm=nomeArq();
+ if(window.showSaveFilePicker){try{const h=await showSaveFilePicker({suggestedName:nm,types:[{description:'Edição do painel',accept:{'application/json':['.json']}}]});const w=await h.createWritable();await w.write(t);await w.close();tip('Edição salva. Avise o executor na conversa.');return}catch(e){if(e.name==='AbortError')return}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'application/json'}));a.download=nm;a.click();tip('Baixado em Downloads ('+nm+'). Mova para a pasta do cliente ou anexe na conversa.')};
+window.edCopiar=async function(){const t=pacote();try{await navigator.clipboard.writeText(t);tip('Edição copiada. Cole na conversa.')}catch(e){tip('Não consegui copiar: use "Salvar edição".')}};
+let DESC=0;
+window.edDescartar=function(){const bt=document.getElementById('eddesc');if(Date.now()-DESC>4000){DESC=Date.now();bt.textContent='Clique de novo para descartar';setTimeout(()=>{bt.textContent='Descartar'},4000);return}
+ DESC=0;bt.textContent='Descartar';try{localStorage.removeItem(EKEY)}catch(e){}const s=JSON.stringify(ser());UNDO.push(s);abrir(true);tip('Edição descartada: o texto voltou ao da versão '+D.v+'. Desfazer traz de volta.')};
+window.edState=function(){return pacote()};
+// ---------- abrir e fechar ----------
+function abrir(limpo){build(inicial());BASE0={};ser().forEach(x=>{if(x.id)BASE0[x.id]=x.txt});LAST=JSON.stringify(ser());
+ let sv=null;if(!limpo){try{sv=JSON.parse(localStorage.getItem(EKEY)||'null')}catch(e){}}
+ if(sv&&sv.v===D.v&&Array.isArray(sv.st)){build(sv.st);LAST=JSON.stringify(ser())}
+ window.edDiag={dif:Object.keys(BASE0).filter(id=>BASE0[id]!==ORIG[id].txt.replace(/\s+/g,' ').trim()),refs:q('#edpaper .ref').length,als:q('#edpaper .al').length};
+ BUILT=true;paint(ser());outras()}
+function outras(){const el=document.getElementById('edoutras');if(!el)return;let ks=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.indexOf('ed_'+D.peca+'_v')===0&&k!==EKEY)ks.push(k)}}catch(e){}
+ el.innerHTML=ks.length?' <b>Atenção:</b> há edição guardada de versão anterior ('+ks.map(k=>k.replace('ed_'+D.peca+'_','')).join(', ')+') que não entrou nesta. '+ks.map(k=>'<button onclick="edBaixarAntiga(\''+k+'\')">Baixar '+k.replace('ed_'+D.peca+'_','')+'</button>').join(' '):''}
+window.edBaixarAntiga=function(k){let t='';try{t=localStorage.getItem(k)||''}catch(e){}if(!t)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'application/json'}));a.download='EDICAO_ANTIGA_'+k+'.json';a.click()};
+window.edToggle=function(on){ED=on===undefined?!ED:on;
+ if(ED){if(document.body.classList.contains('leitura'))toggleLeitura(false);document.documentElement.style.setProperty('--toph',document.querySelector('.top').offsetHeight+'px');if(!BUILT)abrir(false)}
+ else if(TMR)commit();
+ document.body.classList.toggle('editor',ED);document.getElementById('bed').textContent=ED?'Sair do editor':'Modo editor';document.getElementById('bed').classList.toggle('on',ED);
+ if(ED)document.documentElement.style.setProperty('--toph',document.querySelector('.top').offsetHeight+'px');window.scrollTo(0,0)};
+// ---------- teclado e eventos ----------
+document.addEventListener('keydown',e=>{if(!ED)return;const t=e.target;const ep=t.closest&&t.closest('.ep'),ht=t.closest&&t.closest('.ht');const k=e.key,mod=e.ctrlKey||e.metaKey;
+ if(mod&&!e.altKey){const kk=k.toLowerCase();
+  if(kk==='z'){e.preventDefault();return e.shiftKey?edRedo():edUndo()}
+  if(kk==='y'){e.preventDefault();return edRedo()}
+  if(kk==='s'){e.preventDefault();return edSalvar()}
+  if(ep&&(kk==='b'||kk==='i'||kk==='u')){e.preventDefault();return edFmt({b:'bold',i:'italic',u:'underline'}[kk])}
+  if(ht&&(kk==='b'||kk==='i'||kk==='u')){e.preventDefault();return}}
+ if(k==='Enter'){if(ep){e.preventDefault();if(!e.shiftKey)edSplit()}else if(ht){e.preventDefault()}}
+ else if(k==='Backspace'&&ep&&atStart(ep)){const b=ep.closest('.eb'),p=b.previousElementSibling;if(p&&p.classList.contains('p')){e.preventDefault();edJoin()}}},true);
+document.addEventListener('input',e=>{if(ED&&e.target.closest&&e.target.closest('#edpaper'))changed(false)});
+document.addEventListener('paste',e=>{if(!ED||!e.target.closest||!e.target.closest('#edpaper'))return;e.preventDefault();const t=((e.clipboardData||window.clipboardData).getData('text/plain')||'').replace(/\s*[\r\n]+\s*/g,' ');document.execCommand('insertText',false,t)});
+document.addEventListener('drop',e=>{if(ED&&e.target.closest&&e.target.closest('#edpaper'))e.preventDefault()});
+document.addEventListener('selectionchange',()=>{if(ED)hl()});
+document.addEventListener('dblclick',e=>{if(!ED)return;const a=e.target.closest&&e.target.closest('#edpaper .al');if(!a)return;e.preventDefault();if(a.dataset.start==='1')delete a.dataset.start;else a.dataset.start='1';changed(true);tip(a.dataset.start==='1'?'A lista recomeça em (a) neste ponto.':'A alínea voltou a seguir a lista anterior.')});
+window.addEventListener('resize',()=>{if(ED)document.documentElement.style.setProperty('--toph',document.querySelector('.top').offsetHeight+'px')});
+window.addEventListener('beforeunload',()=>{if(TMR)commit()});
+})();
+</script><script>
+// ================= cadeado por parágrafo =================
+(function(){
+const KEY='lk_'+D.peca+'_v'+D.v, BRK='⁣¶⁣';
+const ORIG={};D.blocks.forEach(b=>{if(b.id)ORIG[b.id]=b.txt||''});
+let ED={},UN=null,SNAP='';
+try{ED=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){ED={}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(ED))}catch(e){}conta()}
+function e2(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+// texto da fonte -> HTML editável (mantém as notas de rodapé como marca fixa)
+function s2h(t,id){let h=e2(t);
+ h=h.replace(/\[\[(n\d+)\]\]/g,(m,k)=>'<sup class="fn" contenteditable="false" data-k="'+m+'">'+(((D.fn[id]||{})[k]||['*'])[0])+'</sup>');
+ h=h.replace(/\[\[\^(\d+)\]\]/g,(m,n)=>'<sup class="fn" contenteditable="false" data-k="'+m+'">'+n+'</sup>');
+ h=h.replace(/\{u\}([\s\S]+?)\{\/u\}/g,'<u>$1</u>').replace(/\{i\}([\s\S]+?)\{\/i\}/g,'<i>$1</i>').replace(/\{g\}([\s\S]+?)\{\/g\}/g,'<mark>$1</mark>').replace(/\*\*([^*]+?)\*\*/g,'<b>$1</b>');
+ return h}
+function brkHtml(){return '<span class="brk" contenteditable="false" data-brk="1">¶ novo parágrafo a partir daqui</span>'}
+function pecas2h(ps,id){return ps.map(p=>s2h(p,id)).join(brkHtml())}
+// HTML editado -> texto da fonte
+function inl(n,f){
+ if(n.nodeType===3)return n.nodeValue.replace(/ /g,' ').replace(/[\r\n\t]+/g,' ');
+ if(n.nodeType!==1)return '';
+ const c=n.classList,tag=n.tagName;
+ if(n.dataset&&n.dataset.brk)return BRK;
+ if(tag==='SUP'&&n.dataset.k)return n.dataset.k;
+ if(tag==='BR')return ' ';
+ const cs=n.style||{};
+ const nb=!f.b&&(tag==='B'||tag==='STRONG'||/^(bold|[6-9]00)$/.test(cs.fontWeight||''));
+ const ni=!f.i&&(tag==='I'||tag==='EM'||cs.fontStyle==='italic');
+ const nu=!f.u&&(tag==='U'||/underline/.test((cs.textDecoration||'')+(cs.textDecorationLine||'')));
+ const ng=!f.g&&tag==='MARK'&&!c.contains('cq');
+ const f2={b:f.b||nb,i:f.i||ni,u:f.u||nu,g:f.g||ng};let s='';
+ n.childNodes.forEach(ch=>{s+=inl(ch,f2)});
+ if(tag==='DIV'||tag==='P')s+=' ';
+ const w=(o,x,cl)=>{if(x.indexOf(BRK)>=0)return x.split(BRK).map(y=>w(o,y,cl)).join(BRK);const m=x.match(/^(\s*)([\s\S]*?)(\s*)$/);return m[2]?m[1]+o+m[2]+cl+m[3]:x};
+ if(nu)s=w('{u}',s,'{/u}');if(ni)s=w('{i}',s,'{/i}');if(ng)s=w('{g}',s,'{/g}');if(nb)s=w('**',s,'**');
+ return s}
+function nrm(s){return s.replace(/\u200b/g,'').replace(/\*\*\*\*/g,'').replace(/\*\*(\s*)\*\*/g,'$1').replace(/\{\/u\}\{u\}|\{\/i\}\{i\}|\{\/g\}\{g\}/g,'').replace(/\s+/g,' ').trim()}
+function lerPecas(el){return inl(el,{}).split(BRK).map(nrm).filter(x=>x)}
+function igual(ps,id){return ps.length===1&&ps[0]===nrm(ORIG[id]||'')}
+// ---------- aparência do parágrafo trancado ----------
+function chip(id){const blk=document.getElementById(id);if(!blk)return;let c=blk.querySelector('.lkchip');
+ if(ED[id]){blk.classList.add('lkmod');if(!c){c=document.createElement('div');c.className='lkchip ui';const t=blk.querySelector('.txt');t.parentNode.insertBefore(c,t.nextSibling)}
+  c.innerHTML='Editado por você'+(ED[id].length>1?' · vira '+ED[id].length+' parágrafos':'')+' · <button onclick="lkVer(\''+id+'\')">ver como era</button> · <button onclick="lkDesfazer(\''+id+'\')">desfazer</button>'}
+ else{blk.classList.remove('lkmod');if(c)c.remove()}}
+// Dr., 05/12/2026: "depois que eu editei uma parte esses grifos saíram". O parágrafo editado recebe de novo os grifos de "para avaliar" e dos comentários,
+// quando o trecho de referência continua no texto dele (antes, o painel os pulava no parágrafo editado).
+const F0={};
+function marcas(id){['markQuotes','markAval'].forEach(fn=>{if(F0[fn])try{F0[fn](id)}catch(e){}})}
+function pinta(id){if(id===UN||!ED[id])return;const p=document.getElementById('t-'+id);if(p){p.innerHTML=pecas2h(ED[id],id);marcas(id)}chip(id)}
+// o painel repinta os parágrafos (grifo, comentários, itens para avaliar): o parágrafo destrancado não é tocado, e o editado mostra a sua versão
+if(typeof window.render==='function'){const r0=window.render;window.render=function(id){if(id===UN)return;r0(id);pinta(id)}}
+['markQuotes','markAval'].forEach(fn=>{if(typeof window[fn]==='function'){const f0=window[fn];F0[fn]=f0;window[fn]=function(id){if(id===UN||ED[id])return;return f0.apply(this,arguments)}}});
+// ---------- destrancar / trancar ----------
+function barra(id){const d=document.createElement('div');d.className='lkbar ui';d.id='lkb-'+id;
+ d.innerHTML='<button title="Negrito: liga e desliga" data-c="bold"><b>N</b></button><button title="Itálico: liga e desliga" data-c="italic"><i>I</i></button>'+
+  '<button title="Sublinhado: liga e desliga" data-c="underline"><u>S</u></button><button class="gf" title="Grifo (marca-texto): liga e desliga" data-c="grifo">Grifo</button>'+
+  '<button title="Começa um parágrafo novo no ponto do cursor (também com Enter)" data-c="brk">¶ Novo parágrafo</button>'+
+  '<button class="pri" title="Tranca o parágrafo e guarda a sua edição neste navegador" data-c="ok">🔒 Trancar e guardar</button><button title="Desiste das mudanças feitas agora" data-c="no">Cancelar</button>'+
+  '<span class="dica">Escreva direto no texto. Selecione um trecho e toque em N, I, S ou Grifo. Enter começa um parágrafo novo. As notas de rodapé ficam presas no lugar.</span>';
+ d.addEventListener('pointerdown',e=>{if(e.target.closest('button'))e.preventDefault()});
+ d.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=b.dataset.c;
+  if(c==='ok')return trancar(true);if(c==='no')return trancar(false);if(c==='brk')return quebra();if(c==='grifo')return grifo();
+  document.execCommand('styleWithCSS',false,false);document.execCommand(c,false,null)});
+ return d}
+function sel(){const s=window.getSelection();return s&&s.rangeCount?s.getRangeAt(0):null}
+function dentro(r){const p=UN&&document.getElementById('t-'+UN);return p&&r&&p.contains(r.commonAncestorContainer)?p:null}
+function grifo(){const r=sel(),p=dentro(r);if(!p||r.collapsed){toast('Selecione o trecho a grifar.');return}
+ let a=r.commonAncestorContainer;a=a.nodeType===3?a.parentNode:a;const m=a.closest&&a.closest('mark');
+ if(m&&p.contains(m)){m.replaceWith(...m.childNodes);p.normalize();return}
+ const fr=r.extractContents();fr.querySelectorAll&&fr.querySelectorAll('mark').forEach(x=>x.replaceWith(...x.childNodes));
+ const mk=document.createElement('mark');mk.appendChild(fr);r.insertNode(mk);window.getSelection().removeAllRanges()}
+function quebra(){const r=sel(),p=dentro(r);if(!p){toast('Clique no ponto em que o parágrafo novo começa.');return}
+ r.deleteContents();const t=document.createElement('span');t.innerHTML=brkHtml();const b=t.firstChild;r.insertNode(b);
+ const n=document.createTextNode('​');b.after(n);const rr=document.createRange();rr.setStart(n,1);rr.collapse(true);const s=window.getSelection();s.removeAllRanges();s.addRange(rr)}
+window.lkAbrir=function(id){if(UN&&UN!==id)trancar(true);if(UN===id)return trancar(true);
+ const p=document.getElementById('t-'+id);if(!p)return;UN=id;document.body.classList.add('lkon');
+ const ps=ED[id]||[ORIG[id]||D.cur[id]||''];p.innerHTML=pecas2h(ps,id);SNAP=p.innerHTML;
+ p.contentEditable='true';p.classList.add('lked');p.parentNode.insertBefore(barra(id),p);
+ p.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();quebra()}else if(e.key==='Escape'){trancar(false)}};
+ p.onpaste=e=>{e.preventDefault();const t=(e.clipboardData||window.clipboardData).getData('text');document.execCommand('insertText',false,t)};
+ botao(id);p.focus();toast('Parágrafo destrancado: edite e depois toque em "Trancar e guardar".')};
+function trancar(guardar){const id=UN;if(!id)return;const p=document.getElementById('t-'+id);
+ if(guardar){const ps=lerPecas(p);if(!ps.length){toast('O parágrafo ficou vazio: para excluir, use o Editor completo, em Ferramentas.');return}
+  if(igual(ps,id))delete ED[id];else ED[id]=ps;save()}
+ p.contentEditable='false';p.classList.remove('lked');p.onkeydown=p.onpaste=null;const b=document.getElementById('lkb-'+id);if(b)b.remove();
+ UN=null;document.body.classList.remove('lkon');window.render(id);if(typeof window.paintCms==='function')window.paintCms();chip(id);botao(id);
+ if(guardar)toast(ED[id]?'Guardado neste navegador. No fim, toque em "Salvar edição", no alto.':'Sem mudança neste parágrafo.')}
+window.lkVer=function(id){const blk=document.getElementById(id);let v=blk.querySelector('.lkpv');if(v){v.remove();return}
+ v=document.createElement('div');v.className='lkpv before ui';v.style.display='block';v.innerHTML='<b>Como estava na v'+e2(D.v)+':</b> '+s2h(ORIG[id]||'',id);blk.querySelector('.lkchip').after(v)};
+window.lkDesfazer=function(id){if(!confirmar('Desfazer a sua edição neste parágrafo?'))return;delete ED[id];save();const v=document.getElementById(id).querySelector('.lkpv');if(v)v.remove();window.render(id);if(typeof window.paintCms==='function')window.paintCms();chip(id)};
+function confirmar(m){try{return window.confirm(m)}catch(e){return true}}
+function botao(id){const blk=document.getElementById(id);if(!blk)return;const b=blk.querySelector('.cbar .lk');if(b)b.textContent=UN===id?'🔓 Editando':'🔒 Editar'}
+// ---------- arquivo da edição (o mesmo formato do editor completo) ----------
+function conta(){const n=Object.keys(ED).length,b=document.getElementById('lksv');if(b){b.textContent='Salvar edição ('+n+')';b.classList.toggle('on',n>0)}}
+function pacote(){if(UN)trancar(true);const out=[];let novos=0;
+ D.blocks.forEach(b=>{if(!b.id){out.push({k:b.k});return}
+  if(b.tipo!=='p'||!ED[b.id]){out.push({id:b.id,tipo:b.tipo,txt:b.txt,igual:1});return}
+  ED[b.id].forEach((t,i)=>{if(i===0)out.push({id:b.id,tipo:'p',txt:t});else{novos++;out.push({id:'lk_'+b.id+'_'+i,tipo:'p',txt:t,de:b.id})}})});
+ return JSON.stringify({tipo:'edicao-painel',origem:'cadeado',peca:D.peca,versao:D.v,feito:new Date().toISOString(),resumo:{editados:Object.keys(ED).length,novos:novos},blocos:out},null,1)}
+function nome(){const d=new Date(),z=n=>String(n).padStart(2,'0');return 'EDICAO_'+D.peca+'_v'+D.v+'_'+d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'_'+z(d.getHours())+z(d.getMinutes())+'.json'}
+window.lkSalvar=async function(){if(!Object.keys(ED).length&&!UN){toast('Nenhum parágrafo editado.');return}const t=pacote(),nm=nome();
+ if(window.showSaveFilePicker){try{const h=await showSaveFilePicker({suggestedName:nm,types:[{description:'Edição do painel',accept:{'application/json':['.json']}}]});const w=await h.createWritable();await w.write(t);await w.close();toast('Edição salva. Avise na conversa.');return}catch(e){if(e.name==='AbortError')return}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'application/json'}));a.download=nm;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
+ toast('Edição baixada em Downloads ('+nm+'). Avise na conversa.')};
+window.lkDiag=function(){return {editados:Object.keys(ED),aberto:UN,pacote:JSON.parse(pacote())}};
+// ---------- montar ----------
+function montar(){
+ document.querySelectorAll('article.blk[data-id]').forEach(blk=>{const id=blk.dataset.id,cb=blk.querySelector('.cbar');if(!cb||cb.querySelector('.lk'))return;
+  const b=document.createElement('button');b.className='lk';b.textContent='🔒 Editar';b.title='Destranca o parágrafo para editar aqui mesmo';b.onclick=()=>window.lkAbrir(id);cb.insertBefore(b,cb.firstChild)});
+ const row=document.querySelector('.top .row');
+ if(row&&!document.getElementById('lksv')){const s=document.createElement('button');s.id='lksv';s.title='Grava num arquivo os parágrafos que você editou, para o executor levar ao Word e ao PDF';s.onclick=()=>window.lkSalvar();
+  const tg=row.querySelector('.tg');row.insertBefore(s,tg||null)}
+ const bed=document.getElementById('bed'),r2=document.querySelector('.top .r2');
+ if(bed&&r2&&!bed.dataset.lk){bed.dataset.lk='1';bed.textContent='Editor completo (mover, dividir e abrir tópicos)';const w=document.createElement('div');w.className='lkfull';w.appendChild(bed);r2.insertBefore(w,r2.firstChild)}
+ Object.keys(ED).forEach(id=>{if(!document.getElementById(id))delete ED[id]});conta();Object.keys(ED).forEach(pinta);
+ if(typeof window.paintCms==='function')window.paintCms()}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',montar);else montar();
+})();
+</script>
+</body></html>
