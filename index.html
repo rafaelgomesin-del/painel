@@ -115,6 +115,12 @@ a.linha:hover{border-color:var(--muted)}
 .vazio{color:var(--muted);margin:0;padding:12px 14px;border:1px dashed var(--line);border-radius:12px;background:var(--surface-2);font-size:14.5px}
 .vazio.erro{color:var(--accent)}
 .breve{border-style:dashed;background:var(--surface-2)}
+button.cli{font:inherit;color:inherit;text-align:left;cursor:pointer;width:100%}
+button.cli:hover{border-color:var(--muted)}
+.cli .title{font-family:var(--display);font-size:20px;font-weight:600}
+.cli .tipos{display:flex;gap:6px;flex-wrap:wrap}
+.voltar{border:0;background:none;color:var(--accent);font-weight:600;font-size:15px;cursor:pointer;padding:6px 0;margin:4px 0 6px}
+.cabcli{margin:0 0 14px}.cabcli h2{font-family:var(--display);font-weight:600;font-size:28px;line-height:1.15;margin:0}.cabcli p{margin:2px 0 0;color:var(--muted)}
 #aviso{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;font-size:15px;max-width:calc(100% - 32px);z-index:30}
 .previa{background:var(--wait-bg);color:var(--ink);font-size:13.5px;padding:6px 12px;border-radius:10px;margin:0}
 /* visor de painel */
@@ -181,10 +187,17 @@ a.linha:hover{border-color:var(--muted)}
 
     <section id="aba-paineis" hidden>
       <div class="hero"><h2>Os painéis do escritório num lugar só</h2><p>Painel de revisão de peça, de provas e de jurados. Abre aqui mesmo, sem baixar nada.</p></div>
-      <div class="secao"><h3>Dos casos</h3><small id="paineisConta"></small></div>
-      <div class="grade" id="paineis"></div>
-      <div class="secao"><h3>Para conhecer</h3></div>
-      <div class="grade" id="exemplos"></div>
+      <div id="pTodos">
+        <div class="secao"><h3>Por cliente</h3><small id="paineisConta"></small></div>
+        <div class="grade" id="paineis"></div>
+        <div class="secao"><h3>Para conhecer</h3></div>
+        <div class="grade" id="exemplos"></div>
+      </div>
+      <div id="pCliente" hidden>
+        <button class="voltar" id="pVoltar">‹ Todos os clientes</button>
+        <div class="cabcli"><h2 id="pNome"></h2><p id="pSub"></p></div>
+        <div class="grade" id="pLista"></div>
+      </div>
     </section>
 
     <section id="aba-guias" hidden>
@@ -232,7 +245,7 @@ s.innerHTML=out}
 new ResizeObserver(pilha).observe($('#pilha'));
 
 /* abas */
-function aba(nome){document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.aba===nome)));
+function aba(nome){if(nome==='paineis'&&typeof clienteSel!=='undefined'&&clienteSel){clienteSel=null;desenharPaineis()}document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.aba===nome)));
 ['hoje','clientes','paineis','guias'].forEach(a=>$(`#aba-${a}`).hidden=a!==nome);window.scrollTo(0,0)}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>aba(b.dataset.aba));
 
@@ -272,11 +285,25 @@ const vm=/\bv(\d+)\b/i.exec(pS)||/\bv(\d+)\b/i.exec(base);const dm=/(\d{2})\.(\d
 const cli=(pasta||'').split(/\s+-\s+/)[0].trim().toUpperCase();
 const resto=seg.filter((s,i)=>i!==iP&&!/^\d{2}\.\d{2}\.\d{4}$/.test(s.trim())&&!/^v\d+$/i.test(s.trim())&&s.trim().toUpperCase()!==cli);
 return{tipo:TIPOS[chave]||(chave?frase(chave):'Painel'),titulo:resto.length?resto.map(s=>/^C-\d+$/i.test(s.trim())?s.trim().toUpperCase():frase(s.trim())).join(' · '):'Painel',versao:vm?Number(vm[1]):0,data:dm?`${dm[1]}/${dm[2]}`:'',dataIso:dm?dm[3]+dm[2]+dm[1]:''}}
+const MIN=new Set(['de','da','do','das','dos','e']);
+const nomeBonito=n=>String(n).toLowerCase().split(/\s+/).map((w,i)=>i&&MIN.has(w)?w:cap(w)).join(' ');
+function partesCliente(pasta){const seg=String(pasta).split(/\s+-\s+/);return{nome:nomeBonito(seg[0]),sub:seg.slice(1).map(x=>frase(x)).join(' · ')}}
+let clienteSel=null;
+function cartaoPainel(p,k){return`<article class="cartao of${p.esc%3}"><div class="meta"><span class="tagc of${p.esc%3}">${esc(p.tipo)}</span>${p.versao?`<span class="when">v${p.versao}</span>`:''}${p.data?`<span class="when">${esc(p.data)}</span>`:''}</div><h4 class="title">${esc(p.titulo)}</h4>${p.anteriores?`<p>${p.anteriores} ${p.anteriores===1?'versão anterior':'versões anteriores'} na pasta</p>`:''}<div class="acoes"><button class="cta mini" data-abrir="${k}">Abrir aqui</button>${link(p.link,'Abrir no Drive','cta ghost mini')}</div></article>`}
 function desenharPaineis(erro){const el=$('#paineis');conta('#nPaineis',paineis.length);
-if(erro){el.innerHTML=`<p class="vazio erro">${esc(erro)}</p>`;$('#paineisConta').textContent='';return}
-$('#paineisConta').textContent=paineis.length?`${paineis.length} ${paineis.length===1?'painel':'painéis'}`:'';
-el.innerHTML=paineis.length?paineis.map((p,k)=>`<article class="cartao of${p.esc%3}"><div class="meta"><span class="tagc of${p.esc%3}">${esc(p.tipo)}</span>${p.versao?`<span class="when">v${p.versao}</span>`:''}${p.data?`<span class="when">${esc(p.data)}</span>`:''}</div><h4 class="title">${esc(p.titulo)}</h4><p>${esc(p.cliente)}${p.anteriores?` · ${p.anteriores} ${p.anteriores===1?'versão anterior':'versões anteriores'} na pasta`:''}</p><div class="acoes"><button class="cta mini" data-abrir="${k}">Abrir aqui</button>${link(p.link,'Abrir no Drive','cta ghost mini')}</div></article>`).join(''):'<p class="vazio">Nenhum painel nas pastas dos clientes ainda. Quando um painel for salvo na pasta do cliente, ele aparece aqui.</p>';
-el.querySelectorAll('[data-abrir]').forEach(b=>b.onclick=()=>abrirPainelDrive(paineis[Number(b.dataset.abrir)]))}
+if(erro){clienteSel=null;$('#pTodos').hidden=false;$('#pCliente').hidden=true;el.innerHTML=`<p class="vazio erro">${esc(erro)}</p>`;$('#paineisConta').textContent='';return}
+const porCli=new Map();paineis.forEach((p,k)=>{const c=porCli.get(p.pastaId)||{pastaId:p.pastaId,cliente:p.cliente,esc:p.esc,itens:[],ultima:''};c.itens.push(k);if((p.dataIso||'')>c.ultima)c.ultima=p.dataIso||'';porCli.set(p.pastaId,c)});
+const clis=[...porCli.values()].sort((a,b)=>b.ultima.localeCompare(a.ultima));
+if(clienteSel&&!porCli.has(clienteSel))clienteSel=null;
+$('#pTodos').hidden=!!clienteSel;$('#pCliente').hidden=!clienteSel;
+if(clienteSel){const c=porCli.get(clienteSel),pc=partesCliente(c.cliente);$('#pNome').textContent=pc.nome;$('#pSub').textContent=[pc.sub,`${c.itens.length} ${c.itens.length===1?'painel':'painéis'}`].filter(Boolean).join(' · ');
+ $('#pLista').innerHTML=c.itens.map(k=>cartaoPainel(paineis[k],k)).join('');
+ $('#pLista').querySelectorAll('[data-abrir]').forEach(b=>b.onclick=()=>abrirPainelDrive(paineis[Number(b.dataset.abrir)]));return}
+$('#paineisConta').textContent=clis.length?`${clis.length} ${clis.length===1?'cliente':'clientes'} · ${paineis.length} ${paineis.length===1?'painel':'painéis'}`:'';
+el.innerHTML=clis.length?clis.map(c=>{const pc=partesCliente(c.cliente),tipos=[...new Set(c.itens.map(k=>paineis[k].tipo))],ult=paineis[c.itens.reduce((a,k)=>(paineis[k].dataIso||'')>(paineis[a].dataIso||'')?k:a,c.itens[0])].data;
+ return`<button class="cartao cli of${c.esc%3}" data-cli="${esc(c.pastaId)}"><h4 class="title">${esc(pc.nome)}</h4>${pc.sub?`<p>${esc(pc.sub)}</p>`:''}<div class="tipos">${tipos.map(t=>`<span class="tagc of${c.esc%3}">${esc(t)}</span>`).join('')}</div><span class="when">${c.itens.length} ${c.itens.length===1?'painel':'painéis'}${ult?` · último ${esc(ult)}`:''}</span></button>`}).join(''):'<p class="vazio">Nenhum painel nas pastas dos clientes ainda. Quando um painel for salvo na pasta do cliente, ele aparece aqui.</p>';
+el.querySelectorAll('[data-cli]').forEach(b=>b.onclick=()=>{clienteSel=b.dataset.cli;desenharPaineis();window.scrollTo(0,0)})}
+$('#pVoltar').onclick=()=>{clienteSel=null;desenharPaineis();window.scrollTo(0,0)};
 function desenharExemplos(){$('#exemplos').innerHTML=EXEMPLOS.map((e,k)=>`<article class="cartao ex"><div class="meta"><span class="tagc of2">Exemplo</span></div><h4 class="title">${esc(e.titulo)}</h4><p>${esc(e.nota)}</p><div class="acoes"><button class="cta mini" data-ex="${k}">Abrir aqui</button></div></article>`).join('')
 +`<article class="cartao breve"><div class="meta"><span class="tagc warn">Próxima fase</span></div><h4 class="title">Pedir um painel novo</h4><p>Painel do caso e de revisão de peça criados daqui, para cada advogada. Vem quando o trabalho das Dras. tiver a conta própria da sociedade.</p></article>`;
 $('#exemplos').querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>abrirVisor(EXEMPLOS[Number(b.dataset.ex)].titulo,{src:EXEMPLOS[Number(b.dataset.ex)].arquivo}))}
@@ -315,7 +342,7 @@ desenharPrazos(ps.map(n=>({name:n+'.pdf',webViewLink:''})),'09.12.2026',false);
 desenharDiario([{nome:'Diário do dia - 09.12.2026',link:''},{nome:'Atos publicados - 09.12.2026',link:''}]);
 const ex=[['CLIENTE A - ACAO PENAL',0],['CLIENTE B - EXECUCAO PENAL',0],['CLIENTE C - TRIBUNAL DO JURI',0],['CLIENTE D - BANCARIO',1],['CLIENTE E - APELACAO',1]];
 clientes=ex.filter(c=>c[1]<grupos.length).map(c=>({nome:c[0],escritorio:grupos[c[1]].nome,esc:c[1],link:''}));filtro=-1;desenharFiltros();desenharClientes();
-paineis=[{tipo:'Provas',titulo:'C-000 · Identidade',cliente:'CLIENTE B - EXECUCAO PENAL',versao:0,data:'09/12',esc:0,anteriores:0,link:''},{tipo:'Revisão de peça',titulo:'Resposta a acusacao',cliente:'CLIENTE D - BANCARIO',versao:4,data:'11/12',esc:1,anteriores:1,link:''}].filter(p=>p.esc<grupos.length);desenharPaineis();
+paineis=[{tipo:'Revisão de peça',titulo:'Memorial',cliente:'CLIENTE C - TRIBUNAL DO JURI',pastaId:'pc',versao:10,data:'11/12',dataIso:'20261211',esc:0,anteriores:0,link:''},{tipo:'Jurados',titulo:'Plenário',cliente:'CLIENTE C - TRIBUNAL DO JURI',pastaId:'pc',versao:0,data:'19/11',dataIso:'20261119',esc:0,anteriores:0,link:''},{tipo:'Caso',titulo:'Visão geral',cliente:'CLIENTE A - ACAO PENAL',pastaId:'pa',versao:0,data:'07/12',dataIso:'20261207',esc:0,anteriores:0,link:''},{tipo:'Revisão de peça',titulo:'Resposta a acusacao',cliente:'CLIENTE D - BANCARIO',pastaId:'pd',versao:4,data:'11/12',dataIso:'20261211',esc:1,anteriores:1,link:''}].filter(p=>p.esc<grupos.length);clienteSel=null;desenharPaineis();
 desenharGuias([{nome:'Baixar os autos no PJe'},{nome:'Exportar o processo no SEEU',nota:'Só das 20h às 24h'},{nome:'Conferir publicações no DJEN'}])}
 function desenharGuias(gs){$('#guias').innerHTML=gs.length?gs.map(g=>`<li>${link(g.link,`<span class="lt"><b>${esc(g.nome)}</b><span class="when">${esc(g.nota||'Abre no Drive')}</span></span><span class="seta">›</span>`,'linha')}</li>`).join(''):'<li class="vazio">Nenhum guia na pasta ainda.</li>'}
 
