@@ -115,6 +115,15 @@ a.linha:hover{border-color:var(--muted)}
 .vazio{color:var(--muted);margin:0;padding:12px 14px;border:1px dashed var(--line);border-radius:12px;background:var(--surface-2);font-size:14.5px}
 .vazio.erro{color:var(--accent)}
 .breve{border-style:dashed;background:var(--surface-2)}
+.regra30{margin:0 0 10px;color:var(--muted);font-size:14px}
+a.chip{text-decoration:none;display:inline-flex;align-items:center}
+.parado{border-left-color:var(--wait)}.parado.muito{border-left-color:var(--accent)}
+.dias{font-family:var(--mono);font-size:12.5px;font-weight:500;color:var(--wait)}.muito .dias{color:var(--accent)}
+.dec{display:grid;gap:8px;border-top:1px dashed var(--line);padding-top:10px;margin-top:2px}
+.dec label{display:grid;gap:4px;font-size:13.5px;color:var(--muted)}
+.dec input{font-size:15px;min-height:42px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--surface);color:var(--ink)}
+.chip.sel{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tagc.d30{background:var(--wait-bg);color:var(--wait);border-color:transparent}.tagc.d30.muito{background:var(--accent-soft);color:var(--accent)}
 button.cli{font:inherit;color:inherit;text-align:left;cursor:pointer;width:100%}
 button.cli:hover{border-color:var(--muted)}
 .cli .title{font-family:var(--display);font-size:20px;font-weight:600}
@@ -174,6 +183,9 @@ button.cli:hover{border-color:var(--muted)}
   <main>
     <section id="aba-hoje">
       <div class="hero"><h2 id="heroTitulo"></h2><p id="heroResumo">Carregando o dia…</p></div>
+      <div id="bloco30" hidden><div class="secao"><h3>Parados há mais de 30 dias</h3><small id="conta30"></small></div>
+        <p class="regra30">Nada fica parado mais de 30 dias: para cada um, marque um ato, cobre o cliente ou diga por que aguardar e até quando.</p>
+        <div class="list" id="parados"></div></div>
       <div class="secao"><h3>Prazos</h3><small id="prazosDia"></small></div>
       <ul class="list" id="prazos"></ul>
       <div id="blocoAgenda"><div class="secao"><h3>Agenda de hoje</h3></div><ul class="list pauta" id="agenda"></ul></div>
@@ -255,7 +267,8 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>aba(b.dataset.a
 function resumoHoje(){const p=dados.prazos,a=dados.agenda;const partes=[];
 partes.push(p?`${p} ${p===1?'lista de prazos':'listas de prazos'}`:'nenhuma lista de prazos aberta');
 if(modo==='completo')partes.push(a?`${a} ${a===1?'compromisso':'compromissos'} na agenda`:'agenda livre');
-$('#heroResumo').textContent=cap(partes.join(' · '))+'.';conta('#nHoje',p)}
+if(dados.parados)partes.push(`${dados.parados} ${dados.parados===1?'cliente parado':'clientes parados'} há mais de 30 dias`);
+$('#heroResumo').textContent=cap(partes.join(' · '))+'.';conta('#nHoje',p+(dados.parados||0))}
 function desenharAgenda(evts,erro){const el=$('#agenda');if(erro){el.innerHTML=`<li class="vazio erro">${esc(erro)}</li>`;return}
 dados.agenda=evts.length;resumoHoje();
 if(!evts.length){el.innerHTML='<li class="vazio">Nada na sua agenda hoje.</li>';return}
@@ -274,9 +287,45 @@ function desenharDiario(fs){$('#diario').innerHTML=fs.length?fs.map(f=>`<li>${li
 function desenharFiltros(){const el=$('#filtros');if(grupos.length<2){el.innerHTML='';return}
 el.innerHTML=[`<button class="chip" data-f="-1" aria-pressed="${filtro===-1}">Todos<span class="n">${clientes.length}</span></button>`].concat(grupos.map(g=>`<button class="chip" data-f="${g.i}" aria-pressed="${filtro===g.i}">${esc(g.nome)}<span class="n">${clientes.filter(c=>c.esc===g.i).length}</span></button>`)).join('');
 el.querySelectorAll('button').forEach(b=>b.onclick=()=>{filtro=Number(b.dataset.f);desenharFiltros();desenharClientes()})}
+/* Regra dos 30 dias (pedido do Dr., 12/12/2026: "Nada podia ficar parado a mais de 30 dias"; "ele é obrigado a fazer algum ato ou justificar pq não faz").
+   Movimento = o arquivo mais recente da pasta do cliente (peça, autos baixados, painel, comentário, decisão).
+   A decisão fica gravada na própria pasta, com a data de voltar a olhar; até essa data o cliente sai da lista. */
+const DECS={ato:'Marcar um ato',cobrar:'Cobrar o cliente',aguardar:'Aguardar de propósito'};
+const LBL={ato:'O que fazer (despachar, peticionar, visitar)',cobrar:'O que cobrar do cliente',aguardar:'Por que aguardar (ex.: o prazo correr é bom)'};
+let abertoDec=null;
+const diasDesde=iso=>iso?Math.floor((hoje-new Date(new Date(iso).toDateString()))/864e5):null;
+function emEspera(c){return c.dec&&c.dec.ate&&c.dec.ate>=iso(hoje)}
+function desenharParados(){const ps=clientes.filter(c=>c.dias!=null&&c.dias>30&&!emEspera(c)).sort((a,b)=>b.dias-a.dias);
+dados.parados=ps.length;resumoHoje();$('#bloco30').hidden=!ps.length;$('#conta30').textContent=ps.length?`${ps.length} ${ps.length===1?'cliente':'clientes'}`:'';
+const amanha=new Date(hoje);amanha.setDate(amanha.getDate()+1);const max=new Date(hoje);max.setDate(max.getDate()+30);
+$('#parados').innerHTML=ps.map(c=>{const k=clientes.indexOf(c),ab=abertoDec&&abertoDec.k===k;
+ return`<article class="cartao parado${c.dias>60?' muito':''}" data-k="${k}"><div class="meta"><span class="tagc of${c.esc%3}">${esc(c.escritorio)}</span><span class="dias">sem movimento há ${c.dias} dias</span></div><h4 class="title">${esc(c.nome)}</h4>
+ ${c.dec?`<p>Última decisão: ${esc(DECS[c.dec.tipo]||c.dec.tipo)} em ${esc(c.dec.em.slice(8,10)+'/'+c.dec.em.slice(5,7))}${c.dec.texto?` · ${esc(c.dec.texto)}`:''}</p>`:''}
+ <div class="acoes">${Object.keys(DECS).map(t=>`<button class="chip${ab&&abertoDec.tipo===t?' sel':''}" data-dec="${t}">${DECS[t]}</button>`).join('')}${link(c.link,'Pasta','chip')}</div>
+ ${ab?`<div class="dec"><label>${LBL[abertoDec.tipo]}<input id="decTexto" maxlength="300" autocomplete="off"></label><label>${abertoDec.tipo==='aguardar'?'Voltar a olhar em':'Até quando'}<input id="decData" type="date" min="${iso(amanha)}" max="${iso(max)}" value="${iso(max)}"></label><div class="acoes"><button class="cta mini" id="decSalvar">Gravar a decisão</button><button class="cta ghost mini" id="decCancelar">Cancelar</button></div><p class="state" id="decEstado"></p></div>`:''}</article>`}).join('');
+$('#parados').querySelectorAll('[data-dec]').forEach(b=>b.onclick=()=>{const k=Number(b.closest('[data-k]').dataset.k);abertoDec={k,tipo:b.dataset.dec};desenharParados();const t=$('#decTexto');if(t)t.focus()});
+const sv=$('#decSalvar');if(sv)sv.onclick=gravarDecisao;const cc=$('#decCancelar');if(cc)cc.onclick=()=>{abertoDec=null;desenharParados()}}
+function gravarDecisao(){const c=clientes[abertoDec.k],tipo=abertoDec.tipo,texto=$('#decTexto').value.trim(),ate=$('#decData').value,st=$('#decEstado');
+if(!texto){st.textContent='Escreva em uma linha o que será feito ou o motivo.';return}
+const max=new Date(hoje);max.setDate(max.getDate()+30);if(!ate||ate<=iso(hoje)||ate>iso(max)){st.textContent='Escolha uma data entre amanhã e 30 dias.';return}
+if(PREVIA){c.dec={tipo,texto,ate,em:new Date().toISOString()};c.dias=0;abertoDec=null;desenharParados();desenharClientes();return avisar('Prévia: no site no ar, a decisão fica gravada na pasta do cliente.')}
+const fazer=()=>enviarDecisao(c,{tipo,texto,ate}).then(()=>{abertoDec=null;desenharParados();desenharClientes();avisar('Decisão gravada na pasta do cliente.')}).catch(e=>{const s2=$('#decEstado');if(s2)s2.textContent=`Não gravou (${e.message}). Tente de novo.`});
+if(tokenLer&&podeGravar)return fazer();
+if(!clienteLer){st.textContent='O login do Google ainda não carregou. Tente de novo.';return}
+st.textContent='Na janela do Google, permita criar arquivos no Drive para gravar a decisão.';pendenteDec=fazer;clienteLer.requestAccessToken()}
+async function enviarDecisao(c,d){const em=new Date().toISOString(),lim='seia'+Math.random().toString(36).slice(2);
+const meta={name:`DECISÃO 30 DIAS (não apagar) - ${em.slice(0,10)} - ${euEmail.split('@')[0]}.json`,mimeType:'application/json',parents:[c.id],description:d.texto,appProperties:{seia30:'1',seia30cli:c.id,seia30tipo:d.tipo,seia30ate:d.ate,seia30em:em,seia30autor:euEmail}};
+const corpo=JSON.stringify({formato:1,cliente:c.id,tipo:d.tipo,texto:d.texto,ate:d.ate,em,autor:euEmail,dias_sem_movimento:c.dias});
+const r=await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&supportsAllDrives=true&fields=id',{method:'POST',headers:{Authorization:`Bearer ${tokenLer}`,'Content-Type':`multipart/related; boundary=${lim}`},body:`--${lim}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${lim}\r\nContent-Type: application/json\r\n\r\n${corpo}\r\n--${lim}--`});
+if(!r.ok)throw new Error(`erro ${r.status}`);c.dec={tipo:d.tipo,texto:d.texto,ate:d.ate,em};c.mov=em;c.dias=0}
+async function carregar30(){await Promise.all(clientes.map(async c=>{if(!c.id)return;try{const j=await J(`${D}?q=${encodeURIComponent(`'${c.id}' in parents and trashed=false`)}&orderBy=modifiedTime desc&pageSize=1&fields=files(modifiedTime)&supportsAllDrives=true&includeItemsFromAllDrives=true`);
+ const m=[(j.files||[])[0]?.modifiedTime,c.modPasta].filter(Boolean).sort().pop();c.mov=m||null;c.dias=diasDesde(m)}catch(e){c.dias=null}}));
+try{const ds=await listaTudo("appProperties has { key='seia30' and value='1' }",'id,parents,description,appProperties');
+ for(const f of ds){const a=f.appProperties||{};const c=clientes.find(x=>x.id===a.seia30cli);if(!c||!a.seia30em)continue;if(!c.dec||a.seia30em>c.dec.em)c.dec={tipo:a.seia30tipo,texto:f.description||'',ate:a.seia30ate||'',em:a.seia30em}}}catch(e){}
+desenharParados();desenharClientes()}
 function desenharClientes(){const q=$('#busca').value.trim().toLowerCase();const vis=clientes.filter(c=>(filtro===-1||c.esc===filtro)&&c.nome.toLowerCase().includes(q));
 $('#contagem').textContent=q||filtro!==-1?`${vis.length} de ${clientes.length} pastas`:`${clientes.length} pastas`;conta('#nClientes',clientes.length);
-$('#lista').innerHTML=vis.length?vis.map(c=>`<li>${link(c.link,`<span class="lt"><b>${esc(c.nome)}</b><span class="meta"><span class="tagc of${c.esc%3}">${esc(c.escritorio)}</span></span></span><span class="seta">›</span>`,`linha of${c.esc%3}`)}</li>`).join(''):'<li class="vazio">Nenhuma pasta com esse nome.</li>'}
+$('#lista').innerHTML=vis.length?vis.map(c=>`<li>${link(c.link,`<span class="lt"><b>${esc(c.nome)}</b><span class="meta"><span class="tagc of${c.esc%3}">${esc(c.escritorio)}</span>${c.dias!=null?`<span class="tagc${c.dias>30&&!emEspera(c)?` d30${c.dias>60?' muito':''}`:''}">${c.dias===0?'movimento hoje':c.dias===1?'movimento ontem':`há ${c.dias} dias sem movimento`}</span>`:''}${emEspera(c)?`<span class="tagc">aguardando até ${esc(c.dec.ate.slice(8,10)+'/'+c.dec.ate.slice(5,7))}</span>`:''}</span></span><span class="seta">›</span>`,`linha of${c.esc%3}`)}</li>`).join(''):'<li class="vazio">Nenhuma pasta com esse nome.</li>'}
 
 /* Painéis */
 const TIPOS={REVISAO:'Revisão de peça',PROVAS:'Provas',JURADOS:'Jurados',CASO:'Caso',AUDIENCIA:'Audiência',PLENARIO:'Plenário',DISCUSSAO:'Discussão',DECISOES:'Decisões'};
@@ -372,7 +421,7 @@ const ps=modo==='completo'?['PRAZOS DO ESCRITÓRIO - 09.12.2026','PRAZOS DR - 09
 desenharPrazos(ps.map(n=>({name:n+'.pdf',webViewLink:''})),'09.12.2026',false);
 desenharDiario([{nome:'Diário do dia - 09.12.2026',link:''},{nome:'Atos publicados - 09.12.2026',link:''}]);
 const ex=[['CLIENTE A - ACAO PENAL',0],['CLIENTE B - EXECUCAO PENAL',0],['CLIENTE C - TRIBUNAL DO JURI',0],['CLIENTE D - BANCARIO',1],['CLIENTE E - APELACAO',1]];
-clientes=ex.filter(c=>c[1]<grupos.length).map(c=>({nome:c[0],escritorio:grupos[c[1]].nome,esc:c[1],link:''}));filtro=-1;desenharFiltros();desenharClientes();
+const dd=[3,47,12,75,0];clientes=ex.map((c,i)=>Object.assign({},c,{d:dd[i]})).filter(c=>c[1]<grupos.length).map(c=>({nome:c[0],escritorio:grupos[c[1]].nome,esc:c[1],link:'',dias:c.d}));filtro=-1;abertoDec=null;desenharFiltros();desenharClientes();desenharParados();
 paineis=[{tipo:'Revisão de peça',titulo:'Memorial',cliente:'CLIENTE C - TRIBUNAL DO JURI',pastaId:'pc',versao:10,data:'11/12',dataIso:'20261211',esc:0,anteriores:0,link:''},{tipo:'Jurados',titulo:'Plenário',cliente:'CLIENTE C - TRIBUNAL DO JURI',pastaId:'pc',versao:0,data:'19/11',dataIso:'20261119',esc:0,anteriores:0,link:''},{tipo:'Caso',titulo:'Visão geral',cliente:'CLIENTE A - ACAO PENAL',pastaId:'pa',versao:0,data:'07/12',dataIso:'20261207',esc:0,anteriores:0,link:''},{tipo:'Revisão de peça',titulo:'Resposta a acusacao',cliente:'CLIENTE D - BANCARIO',pastaId:'pd',versao:4,data:'11/12',dataIso:'20261211',esc:1,anteriores:1,link:''}].filter(p=>p.esc<grupos.length);clienteSel=null;desenharPaineis();
 desenharGuias([{nome:'Baixar os autos no PJe'},{nome:'Exportar o processo no SEEU',nota:'Só das 20h às 24h'},{nome:'Conferir publicações no DJEN'}])}
 function desenharGuias(gs){$('#guias').innerHTML=gs.length?gs.map(g=>`<li>${link(g.link,`<span class="lt"><b>${esc(g.nome)}</b><span class="when">${esc(g.nota||'Abre no Drive')}</span></span><span class="seta">›</span>`,'linha')}</li>`).join(''):'<li class="vazio">Nenhum guia na pasta ainda.</li>'}
@@ -420,13 +469,13 @@ J(`https://www.googleapis.com/calendar/v3/calendars/primary/events?singleEvents=
  .then(j=>desenharAgenda((j.items||[]).map(e=>({hora:e.start.dateTime?new Date(e.start.dateTime).toTimeString().slice(0,5):'Dia',titulo:e.summary||'(sem título)',onde:e.location||''}))))
  .catch(e=>desenharAgenda([],`A agenda não carregou (${e.message}). Saia e entre de novo.`))}
 if(CONFIG.pastas.diario)carregarDiario().catch(e=>{if(modo==='completo')desenharDiario([]);desenharPrazos([],'',false,`Os prazos não carregaram (${e.message}).`)});
-const listas=await Promise.all(grupos.map(async g=>{try{const fs=await listaTudo(`'${g.id}' in parents and ${PASTA}`);return{itens:fs.map(f=>({nome:f.name,escritorio:g.nome,esc:g.i,link:f.webViewLink}))}}catch(e){return{itens:[],erro:e.message}}}));
-clientes=listas.flatMap(l=>l.itens).sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));filtro=-1;desenharFiltros();desenharClientes();
+const listas=await Promise.all(grupos.map(async g=>{try{const fs=await listaTudo(`'${g.id}' in parents and ${PASTA}`,'id,name,webViewLink,modifiedTime');return{itens:fs.map(f=>({id:f.id,nome:f.name,escritorio:g.nome,esc:g.i,link:f.webViewLink,modPasta:f.modifiedTime||null,dias:null}))}}catch(e){return{itens:[],erro:e.message}}}));
+clientes=listas.flatMap(l=>l.itens).sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));filtro=-1;abertoDec=null;desenharFiltros();desenharClientes();carregar30();
 const falhas=listas.filter(l=>l.erro).length;if(falhas)avisar(`${falhas===1?'Uma pasta de clientes não abriu':`${falhas} pastas de clientes não abriram`}. A lista pode estar incompleta.`);
 carregarPaineis().catch(e=>{paineis=[];desenharPaineis(`Os painéis não carregaram (${e.message}).`)});
 if(CONFIG.pastas.guias)listaTudo(`'${CONFIG.pastas.guias}' in parents`).then(fs=>desenharGuias(fs.map(f=>({nome:f.name,link:f.webViewLink})))).catch(()=>desenharGuias([]))}
 
-let cliente=null,clienteLer=null,pendente=null;
+let cliente=null,clienteLer=null,pendente=null,pendenteDec=null;
 function gis(){return new Promise((ok,falha)=>{if(window.google?.accounts)return ok();const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=ok;s.onerror=()=>falha(new Error('O login do Google não carregou.'));document.head.appendChild(s)})}
 async function lerPainel(p){$('#visorCarga').textContent='Abrindo o painel…';
 try{const r=await api(`${D}/${encodeURIComponent(p.id)}?alt=media&supportsAllDrives=true`,tokenLer);const html=await r.text();
@@ -442,8 +491,8 @@ if(!clienteLer){$('#visorCarga').textContent='O login do Google ainda não carre
 pendente=p;$('#visorCarga').textContent='Na janela do Google, permita ver os arquivos do Drive (para abrir o painel aqui) e criar arquivos (para salvar sozinho o que você fizer no painel).';
 clienteLer.requestAccessToken()}
 function iniciarLeitor(){clienteLer=google.accounts.oauth2.initTokenClient({client_id:CONFIG.clientId,scope:`${E_LER} ${E_GRAVAR}`,include_granted_scopes:true,
- callback:r=>{const p=pendente;pendente=null;if(r.error||!google.accounts.oauth2.hasGrantedAllScopes(r,E_LER)){$('#visorCarga').textContent='Sem a permissão de leitura, o painel abre só no Drive. Use "Abrir no Drive".';return}
- tokenLer=r.access_token;podeGravar=google.accounts.oauth2.hasGrantedAllScopes(r,E_GRAVAR);if(p)lerPainel(p)},
+ callback:r=>{const p=pendente;pendente=null;if(r.error||!google.accounts.oauth2.hasGrantedAllScopes(r,E_LER)){pendenteDec=null;$('#visorCarga').textContent='Sem a permissão de leitura, o painel abre só no Drive. Use "Abrir no Drive".';return}
+ tokenLer=r.access_token;podeGravar=google.accounts.oauth2.hasGrantedAllScopes(r,E_GRAVAR);if(p)lerPainel(p);const fd=pendenteDec;pendenteDec=null;if(fd){if(podeGravar)fd();else{const s2=$('#decEstado');if(s2)s2.textContent='Sem a permissão de criar arquivos, a decisão não grava.'}}},
  error_callback:()=>{pendente=null;$('#visorCarga').textContent='A janela do Google fechou. Use "Abrir no Drive" ou tente de novo.'}})}
 async function entrar(m){modo=m;if(PREVIA)return previa();try{await gis();
 cliente=google.accounts.oauth2.initTokenClient({client_id:CONFIG.clientId,scope:ESCOPOS,callback:r=>{if(r.error){$('#notaEntrada').textContent='O Google não liberou a entrada. Confira se o seu e-mail está na lista do escritório.';return}
