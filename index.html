@@ -231,7 +231,7 @@ button.cli:hover{border-color:var(--muted)}
 <script>
 {
 /* Configuração do site no ar. Sem clientId, a página roda em prévia, com dados de exemplo. */
-const CONFIG={clientId:'896594971326-e3pbnlljrk15gke1ln4fnn04taa917v9.apps.googleusercontent.com',pastas:{diario:'1k0vmO8G7yWce_KKZnaFByWb3aVo0XC4e',prazosDras:'1zfvWiiOxhbUrgHruk1TDetE16lmdKhgM',clientes:['1PhnSU9fasHJgpT2ZlYwF3ezLlq-8BhiS','1u2fsr0E7yUK2iMZmOKX6u9YLngwFP79s'],apresentacao:['1PhnSU9fasHJgpT2ZlYwF3ezLlq-8BhiS'],guias:'1Zznx0WHDJ1y9EePBO7RDRMKM7WZn9cUx'}};
+const CONFIG={clientId:'896594971326-e3pbnlljrk15gke1ln4fnn04taa917v9.apps.googleusercontent.com',pastas:{diario:'1k0vmO8G7yWce_KKZnaFByWb3aVo0XC4e',prazosDras:'1zfvWiiOxhbUrgHruk1TDetE16lmdKhgM',clientes:['1PhnSU9fasHJgpT2ZlYwF3ezLlq-8BhiS','1u2fsr0E7yUK2iMZmOKX6u9YLngwFP79s'],apresentacao:['1PhnSU9fasHJgpT2ZlYwF3ezLlq-8BhiS'],guias:'1Zznx0WHDJ1y9EePBO7RDRMKM7WZn9cUx',sistema:'1een6XEIZPz4I_Rr028bSqj8ZfdNYoaQ-'}};
 const PREVIA=!CONFIG.clientId;
 const EXEMPLOS=[{titulo:'Painel de revisão de peça',nota:'Peça de exemplo, sem cliente real: grifo do que mudou, comentário por trecho, OK por parágrafo e o que espera decisão.',arquivo:'exemplos/revisao-de-peca.html'}];
 const $=s=>document.querySelector(s);
@@ -314,7 +314,7 @@ if(tokenLer&&podeGravar)return fazer();
 if(!clienteLer){st.textContent='O login do Google ainda não carregou. Tente de novo.';return}
 st.textContent='Na janela do Google, permita criar arquivos no Drive para gravar a decisão.';pendenteDec=fazer;clienteLer.requestAccessToken()}
 async function enviarDecisao(c,d){const em=new Date().toISOString(),lim='seia'+Math.random().toString(36).slice(2);
-const meta={name:`DECISÃO 30 DIAS (não apagar) - ${em.slice(0,10)} - ${euEmail.split('@')[0]}.json`,mimeType:'application/json',parents:[c.id],description:d.texto,appProperties:{seia30:'1',seia30cli:c.id,seia30tipo:d.tipo,seia30ate:d.ate,seia30em:em,seia30autor:euEmail}};
+const meta={name:`DECISÃO 30 DIAS - ${String(c.nome).split(/\s+-\s+/)[0]} - ${em.slice(0,10)} - ${euEmail.split('@')[0]}.json`,mimeType:'application/json',parents:[CONFIG.pastas.sistema||c.id],description:d.texto,appProperties:{seia30:'1',seia30cli:c.id,seia30tipo:d.tipo,seia30ate:d.ate,seia30em:em,seia30autor:euEmail}};
 const corpo=JSON.stringify({formato:1,cliente:c.id,tipo:d.tipo,texto:d.texto,ate:d.ate,em,autor:euEmail,dias_sem_movimento:c.dias});
 const r=await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&supportsAllDrives=true&fields=id',{method:'POST',headers:{Authorization:`Bearer ${tokenLer}`,'Content-Type':`multipart/related; boundary=${lim}`},body:`--${lim}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${lim}\r\nContent-Type: application/json\r\n\r\n${corpo}\r\n--${lim}--`});
 if(!r.ok)throw new Error(`erro ${r.status}`);c.dec={tipo:d.tipo,texto:d.texto,ate:d.ate,em};c.mov=em;c.dias=0}
@@ -322,6 +322,9 @@ async function carregar30(){await Promise.all(clientes.map(async c=>{if(!c.id)re
  const m=[(j.files||[])[0]?.modifiedTime,c.modPasta].filter(Boolean).sort().pop();c.mov=m||null;c.dias=diasDesde(m)}catch(e){c.dias=null}}));
 try{const ds=await listaTudo("appProperties has { key='seia30' and value='1' }",'id,parents,description,appProperties');
  for(const f of ds){const a=f.appProperties||{};const c=clientes.find(x=>x.id===a.seia30cli);if(!c||!a.seia30em)continue;if(!c.dec||a.seia30em>c.dec.em)c.dec={tipo:a.seia30tipo,texto:f.description||'',ate:a.seia30ate||'',em:a.seia30em}}}catch(e){}
+try{const es=await listaTudo("appProperties has { key='seiaTipo' and value='estado' }",'id,appProperties,modifiedTime');
+ for(const f of es){const c=clientes.find(x=>x.id===(f.appProperties||{}).seiaCli);if(c&&f.modifiedTime&&(!c.mov||f.modifiedTime>c.mov))c.mov=f.modifiedTime}}catch(e){}
+for(const c of clientes){const m=[c.mov,c.dec&&c.dec.em].filter(Boolean).sort().pop();if(m){c.mov=m;c.dias=diasDesde(m)}}
 desenharParados();desenharClientes()}
 function desenharClientes(){const q=$('#busca').value.trim().toLowerCase();const vis=clientes.filter(c=>(filtro===-1||c.esc===filtro)&&c.nome.toLowerCase().includes(q));
 $('#contagem').textContent=q||filtro!==-1?`${vis.length} de ${clientes.length} pastas`:`${clientes.length} pastas`;conta('#nClientes',clientes.length);
@@ -380,7 +383,7 @@ async function salvarEstado(p){timerSalvar=null;if(!podeGravar||!tokenLer)return
 const corpo=JSON.stringify({formato:1,painel:p.id,autor:euEmail,em:new Date().toISOString(),enviado_ao_seia:p.enviado||null,ls:salvoDe(p.id)});
 try{let r;
  if(estadoArq[p.id])r=await fetch(`https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(estadoArq[p.id])}?uploadType=media&supportsAllDrives=true`,{method:'PATCH',headers:{Authorization:`Bearer ${tokenLer}`,'Content-Type':'application/json'},body:corpo});
- else{const lim='seia'+Math.random().toString(36).slice(2);const meta={name:`ESTADO DO PAINEL (não apagar) - ${p.tipo} ${p.titulo} - ${euEmail.split('@')[0]}.json`,mimeType:'application/json',parents:[p.pai],appProperties:{seiaPainel:p.id,seiaAutor:euEmail}};
+ else{const lim='seia'+Math.random().toString(36).slice(2);const meta={name:`ESTADO DO PAINEL - ${String(p.cliente).split(/\s+-\s+/)[0]} - ${p.tipo} ${p.titulo} - ${euEmail.split('@')[0]}.json`,mimeType:'application/json',parents:[CONFIG.pastas.sistema||p.pai],appProperties:{seiaTipo:'estado',seiaPainel:p.id,seiaCli:p.pastaId||'',seiaAutor:euEmail}};
   r=await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&supportsAllDrives=true&fields=id',{method:'POST',headers:{Authorization:`Bearer ${tokenLer}`,'Content-Type':`multipart/related; boundary=${lim}`},body:`--${lim}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${lim}\r\nContent-Type: application/json\r\n\r\n${corpo}\r\n--${lim}--`})}
  if(!r.ok)throw new Error(`erro ${r.status}`);if(!estadoArq[p.id]){const j=await r.json();estadoArq[p.id]=j.id}
  if(painelAtual===p)marcarSalvo(p.enviado?`Enviado ao SEIA às ${hhmm(new Date(p.enviado))}`:`Salvo no Drive às ${hhmm(new Date())}`,'ok')}
