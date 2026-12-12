@@ -7,7 +7,7 @@ set -euo pipefail
 S="$1"; DEST="$2"; MODO="${3:-previa}"
 CONFIG_PREVIA="const CONFIG={clientId:'',pastas:{diario:'',prazosDras:'',clientes:[],apresentacao:[],guias:'',sistema:''}};"
 SEIA_PREVIA="const SEIA={apiKey:'',appId:'',sistemaPai:'',enviar:'https://claude.ai/artifact/DiY6GCraRL2iQN2jseJFcW'};"
-SEIA_AR="const SEIA={apiKey:'',appId:'896594971326',sistemaPai:'12GDzd84zgCqYSVIL5JTzl_5Q8ceUsyz8',enviar:'https://claude.ai/artifact/DiY6GCraRL2iQN2jseJFcW'};"
+SEIA_AR="const SEIA={apiKey:'AIzaSyD9IkVpZZSDRxJTrIb_W38f4_USHNbJifs',appId:'896594971326',sistemaPai:'12GDzd84zgCqYSVIL5JTzl_5Q8ceUsyz8',enviar:'https://claude.ai/artifact/DiY6GCraRL2iQN2jseJFcW'};"
 CONFIG_AR="const CONFIG={clientId:'896594971326-e3pbnlljrk15gke1ln4fnn04taa917v9.apps.googleusercontent.com',pastas:{diario:'1k0vmO8G7yWce_KKZnaFByWb3aVo0XC4e',prazosDras:'1zfvWiiOxhbUrgHruk1TDetE16lmdKhgM',clientes:['1PhnSU9fasHJgpT2ZlYwF3ezLlq-8BhiS','1u2fsr0E7yUK2iMZmOKX6u9YLngwFP79s'],apresentacao:['1PhnSU9fasHJgpT2ZlYwF3ezLlq-8BhiS'],guias:'1Zznx0WHDJ1y9EePBO7RDRMKM7WZn9cUx',sistema:'1een6XEIZPz4I_Rr028bSqj8ZfdNYoaQ-'}};"
 grep -qF "$CONFIG_PREVIA" "$S" || { echo "CONFIG da prévia não encontrado na fonte" >&2; exit 1; }
 CORPO=$(cat "$S")
