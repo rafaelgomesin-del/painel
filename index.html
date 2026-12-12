@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="referrer" content="no-referrer">
+<meta name="referrer" content="strict-origin">
 <meta name="robots" content="noindex,nofollow">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/client https://apis.google.com; style-src 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; connect-src https://www.googleapis.com https://oauth2.googleapis.com https://accounts.google.com/gsi/; frame-src 'self' https://accounts.google.com/gsi/ https://docs.google.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <title>Painel do escritório</title>
@@ -139,6 +139,7 @@ button.cli:hover{border-color:var(--muted)}
 .vbar b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1 1 auto}
 #visor>.vbar{grid-row:1}#visorResp{grid-row:2}
 #visorFrame{grid-row:3;width:100%;height:100%;border:0;background:#fff}
+#fecharSeletor{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:12px;z-index:2147483647}
 #visorCarga{grid-row:3;display:grid;place-items:center;color:var(--muted)}
 .vsalvo{font-size:13px;color:var(--muted);white-space:nowrap}.vsalvo.erro{color:var(--accent)}.vsalvo.ok{color:var(--good)}
 @media (max-width:720px){.vsalvo{display:none}}
@@ -229,6 +230,7 @@ button.cli:hover{border-color:var(--muted)}
   <div id="visorCarga">Abrindo o painel…</div>
   <iframe id="visorFrame" title="Painel" sandbox="allow-scripts allow-downloads allow-modals allow-popups allow-popups-to-escape-sandbox allow-forms" referrerpolicy="no-referrer" hidden></iframe>
 </div>
+<button class="cta mini" id="fecharSeletor" hidden>Fechar o seletor do Google</button>
 <div id="aviso" role="status" hidden></div>
 
 <script>
@@ -400,12 +402,14 @@ const chaveLib=()=>'seia:pastaLiberada:'+(euEmail||'');function lerLib(){try{ret
 function pedirLiberacao(fn){gravarLib(false);precisaLiberar=true;depoisLiberar=fn||null;$('#liberar').hidden=false;$('#visorLiberar').hidden=false}
 function gapiCarregar(){return new Promise((ok,falha)=>{if(window.google&&google.picker)return ok();const s=document.createElement('script');s.src='https://apis.google.com/js/api.js';
  s.onload=()=>{try{gapi.load('picker',{callback:ok,onerror:()=>falha(new Error('O seletor do Google não carregou.'))})}catch(e){falha(e)}};s.onerror=()=>falha(new Error('O seletor do Google não carregou.'));document.head.appendChild(s)})}
+let seletor=null;function fecharSeletor(desfazer=true){$('#fecharSeletor').hidden=true;if(desfazer&&seletor){try{seletor.setVisible(false);seletor.dispose()}catch(e){}}seletor=null}
+$('#fecharSeletor').onclick=()=>fecharSeletor(true);
 async function liberarPasta(){if(!SEIA.apiKey){avisar('A liberação da pasta ainda está sendo preparada. O que você fez fica guardado neste navegador.');return}
 if(!tokenLer){avisar('Abra um painel primeiro (o Google pede a permissão de ver e criar arquivos).');return}
 try{await gapiCarregar();const v=new google.picker.DocsView(google.picker.ViewId.FOLDERS).setIncludeFolders(true).setSelectFolderEnabled(true).setMimeTypes('application/vnd.google-apps.folder');if(SEIA.sistemaPai)v.setParent(SEIA.sistemaPai);
- new google.picker.PickerBuilder().addView(v).setOAuthToken(tokenLer).setDeveloperKey(SEIA.apiKey).setAppId(SEIA.appId).setTitle('Escolha a pasta PAINEIS - ESTADO E DECISOES').setLocale('pt-BR')
- .setCallback(d=>{if(d.action!==google.picker.Action.PICKED)return;const id=(d.docs&&d.docs[0]||{}).id;if(id!==CONFIG.pastas.sistema){avisar('Escolha a pasta "PAINEIS - ESTADO E DECISOES".');return}
-  gravarLib(true);precisaLiberar=false;$('#liberar').hidden=true;$('#visorLiberar').hidden=true;avisar('Pasta liberada. Gravando…');const fn=depoisLiberar;depoisLiberar=null;if(fn)fn()}).build().setVisible(true)}
+ seletor=new google.picker.PickerBuilder().addView(v).setOAuthToken(tokenLer).setDeveloperKey(SEIA.apiKey).setAppId(SEIA.appId).setTitle('Escolha a pasta PAINEIS - ESTADO E DECISOES').setLocale('pt-BR')
+ .setCallback(d=>{if(d.action===google.picker.Action.CANCEL||d.action===google.picker.Action.PICKED)fecharSeletor(false);if(d.action!==google.picker.Action.PICKED)return;const id=(d.docs&&d.docs[0]||{}).id;if(id!==CONFIG.pastas.sistema){avisar('Escolha a pasta "PAINEIS - ESTADO E DECISOES".');return}
+  gravarLib(true);precisaLiberar=false;$('#liberar').hidden=true;$('#visorLiberar').hidden=true;avisar('Pasta liberada. Gravando…');const fn=depoisLiberar;depoisLiberar=null;if(fn)fn()}).build();seletor.setVisible(true);$('#fecharSeletor').hidden=false}
 catch(e){avisar(e.message||'O seletor do Google não abriu.')}}
 function marcarSalvo(t,cls=''){const e=$('#visorSalvo');e.textContent=t;e.className='vsalvo'+(cls?' '+cls:'')}
 const hhmm=d=>`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
@@ -432,7 +436,7 @@ window.addEventListener('message',e=>{const f=$('#visorFrame');if(!painelAberto|
  const o=salvoDe(painelAberto),antes=o[e.data.k];if(e.data.v===null)delete o[e.data.k];else o[e.data.k]=String(e.data.v);if(antes===o[e.data.k])return;try{localStorage.setItem(chaveP(painelAberto),JSON.stringify(o))}catch(_){}agendarSalvar()});
 function comShim(html,id,salvo){const ini=`<script>window.__SALVO__=${JSON.stringify(salvo||(id?salvoDe(id):{})).replace(/</g,'\\u003c')};<\/script>`+SHIM;
 const m=/<head[^>]*>/i.exec(html);if(m)return html.slice(0,m.index+m[0].length)+ini+html.slice(m.index+m[0].length);const h=/<html[^>]*>/i.exec(html);if(h)return html.slice(0,h.index+h[0].length)+ini+html.slice(h.index+h[0].length);return ini+html}
-function abrirVisor(titulo,{src,html,drive,id,salvo,p}){painelAberto=html&&id?id:null;painelAtual=html&&p?p:null;$('#visorEnviar').hidden=!(painelAtual&&podeGravar);$('#visorLiberar').hidden=PREVIA||!(painelAtual&&podeGravar&&(precisaLiberar||!lerLib()));if(!painelAtual)marcarSalvo('');const f=$('#visorFrame');$('#visorTitulo').textContent=titulo;const d=$('#visorDrive');
+function abrirVisor(titulo,{src,html,drive,id,salvo,p}){painelAberto=html&&id?id:null;painelAtual=html&&p?p:null;$('#visorEnviar').hidden=!(painelAtual&&podeGravar);$('#visorLiberar').hidden=PREVIA||!(painelAtual&&podeGravar&&precisaLiberar);if(!painelAtual)marcarSalvo('');const f=$('#visorFrame');$('#visorTitulo').textContent=titulo;const d=$('#visorDrive');
 if(drive&&/^https:\/\//.test(drive)&&!PREVIA){d.href=drive;d.hidden=false}else d.hidden=true;
 $('#visor').hidden=false;document.body.style.overflow='hidden';
 if(src||html){$('#visorCarga').hidden=true;f.hidden=false;if(src){f.removeAttribute('srcdoc');f.src=src}else{f.removeAttribute('src');f.srcdoc=comShim(html,id,salvo)}}
@@ -442,7 +446,7 @@ function fecharVisor(){clearInterval(timerResp);$('#visorResp').hidden=true;if(t
 $('#visorFechar').onclick=fecharVisor;
 $('#visorEnviar').onclick=()=>{const p=painelAtual;if(!p)return;window.open(SEIA.enviar,'_blank','noopener');p.enviado=new Date().toISOString();clearTimeout(timerSalvar);marcarSalvo('Enviando…');
  salvarEstado(p).then(ok=>{if(ok){marcarSalvo('Salvo. Na página "Enviar ao SEIA" que abriu, aperte "Avisar o SEIA"; a resposta aparece aqui.','ok');esperarResposta(p)}})};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#visor').hidden)fecharVisor()});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(seletor){fecharSeletor(true);return}if(!$('#visor').hidden)fecharVisor()});
 
 /* prévia: dados de exemplo */
 function abrirApp(nome){$('#entrada').hidden=true;$('#app').hidden=false;$('#nome').textContent=nome;
