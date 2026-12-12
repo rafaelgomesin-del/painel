@@ -237,7 +237,7 @@ button.cli:hover{border-color:var(--muted)}
 {
 /* Configuração do site no ar. Sem clientId, a página roda em prévia, com dados de exemplo. */
 const CONFIG={clientId:'896594971326-e3pbnlljrk15gke1ln4fnn04taa917v9.apps.googleusercontent.com',pastas:{diario:'1k0vmO8G7yWce_KKZnaFByWb3aVo0XC4e',prazosDras:'1zfvWiiOxhbUrgHruk1TDetE16lmdKhgM',clientes:['1PhnSU9fasHJgpT2ZlYwF3ezLlq-8BhiS','1u2fsr0E7yUK2iMZmOKX6u9YLngwFP79s'],apresentacao:['1PhnSU9fasHJgpT2ZlYwF3ezLlq-8BhiS'],guias:'1Zznx0WHDJ1y9EePBO7RDRMKM7WZn9cUx',sistema:'1een6XEIZPz4I_Rr028bSqj8ZfdNYoaQ-'}};
-const SEIA={apiKey:'AIzaSyD9IkVpZZSDRxJTrIb_W38f4_USHNbJifs',appId:'896594971326',sistemaPai:'12GDzd84zgCqYSVIL5JTzl_5Q8ceUsyz8',enviar:'https://claude.ai/artifact/DiY6GCraRL2iQN2jseJFcW'};
+const SEIA={apiKey:'AIzaSyD9IkVpZZSDRxJTrIb_W38f4_USHNbJifs',appId:'896594971326',sistemaPai:'12GDzd84zgCqYSVIL5JTzl_5Q8ceUsyz8',enviar:'https://claude.ai/artifact/DiY6GCraRL2iQN2jseJFcW',carteiro:true};
 const PREVIA=!CONFIG.clientId;
 const EXEMPLOS=[{titulo:'Painel de revisão de peça',nota:'Peça de exemplo, sem cliente real: grifo do que mudou, comentário por trecho, OK por parágrafo e o que espera decisão.',arquivo:'exemplos/revisao-de-peca.html'}];
 const $=s=>document.querySelector(s);
@@ -405,7 +405,7 @@ let aplicadoVoltaram=0;
 window.addEventListener('message',e=>{const f=$('#visorFrame');if(!painelAberto||e.source!==f.contentWindow||!e.data||e.data.seiaAplicado!==1)return;
  $('#visorRespAcao').textContent=e.data.erro?`Não deu para dar os OK aqui (${String(e.data.erro).slice(0,80)}). Dê o OK no próprio painel.`:`Aplicado: ${aplicadoVoltaram} parágrafo(s) de volta ao texto original; ${Number(e.data.ok)||0} OK novo(s).`;agendarSalvar()});
 function esperarResposta(p){clearInterval(timerResp);const ini=Date.now(),antes=respVista[p.id]||null;
-timerResp=setInterval(async()=>{if(painelAtual!==p||Date.now()-ini>6*60e3){clearInterval(timerResp);if(painelAtual===p&&respVista[p.id]===antes)marcarSalvo('A resposta ainda não chegou. Reabra o painel daqui a pouco.','erro');return}
+timerResp=setInterval(async()=>{if(painelAtual!==p||Date.now()-ini>8*60e3){clearInterval(timerResp);if(painelAtual===p&&respVista[p.id]===antes)marcarSalvo('A resposta ainda não chegou. Reabra o painel daqui a pouco.','erro');return}
  const r=await buscarResposta(p,true);if(r&&respVista[p.id]!==antes){clearInterval(timerResp);marcarSalvo(`Resposta do SEIA chegou às ${hhmm(r.em)}`,'ok')}},20000)}
 $('#visorRespX').onclick=()=>{$('#visorResp').hidden=true};
 $('#liberar').onclick=liberarPasta;$('#visorLiberar').onclick=liberarPasta;
@@ -457,8 +457,8 @@ else{f.hidden=true;$('#visorCarga').hidden=false;$('#visorCarga').textContent='A
 $('#visorFechar').focus()}
 function fecharVisor(){clearInterval(timerResp);$('#visorResp').hidden=true;if(timerSalvar&&painelAtual){clearTimeout(timerSalvar);salvarEstado(painelAtual)}painelAberto=null;painelAtual=null;const f=$('#visorFrame');$('#visor').hidden=true;document.body.style.overflow='';f.removeAttribute('srcdoc');f.src='about:blank';f.hidden=true}
 $('#visorFechar').onclick=fecharVisor;
-$('#visorEnviar').onclick=()=>{const p=painelAtual;if(!p)return;window.open(SEIA.enviar,'_blank','noopener');p.enviado=new Date().toISOString();clearTimeout(timerSalvar);marcarSalvo('Enviando…');
- salvarEstado(p).then(ok=>{if(ok){marcarSalvo('Salvo. Na página "Enviar ao SEIA" que abriu, aperte "Avisar o SEIA"; a resposta aparece aqui.','ok');esperarResposta(p)}})};
+$('#visorEnviar').onclick=()=>{const p=painelAtual;if(!p)return;if(!SEIA.carteiro)window.open(SEIA.enviar,'_blank','noopener');p.enviado=new Date().toISOString();clearTimeout(timerSalvar);marcarSalvo('Enviando…');
+ salvarEstado(p).then(ok=>{if(ok){marcarSalvo(SEIA.carteiro?'Enviado. A resposta do SEIA aparece aqui em 1 a 3 minutos.':'Salvo. Na página "Enviar ao SEIA" que abriu, aperte "Avisar o SEIA"; a resposta aparece aqui.','ok');esperarResposta(p)}})};
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(seletor){fecharSeletor(true);return}if(!$('#visor').hidden)fecharVisor()});
 
 /* prévia: dados de exemplo */
