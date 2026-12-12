@@ -134,7 +134,7 @@ button.cli:hover{border-color:var(--muted)}
 .previa{background:var(--wait-bg);color:var(--ink);font-size:13.5px;padding:6px 12px;border-radius:10px;margin:0}
 /* visor de painel */
 #visor{position:fixed;inset:0;z-index:40;background:var(--bg);display:grid;grid-template-rows:auto auto minmax(0,1fr)}
-.vresp{display:flex;gap:12px;align-items:flex-start;padding:10px 14px;background:var(--info-bg);border-bottom:1px solid var(--line)}.vresp-c{flex:1 1 auto;display:grid;gap:4px}.vresp b{color:var(--info);font-size:13.5px}.vresp p{margin:0;white-space:pre-wrap;font-size:15px;max-height:30vh;overflow:auto}
+.vresp{display:flex;gap:12px;align-items:flex-start;padding:10px 14px;background:var(--info-bg);border-bottom:1px solid var(--line)}.vresp-c{flex:1 1 auto;display:grid;gap:4px}.vresp b{color:var(--info);font-size:13.5px}.vresp-acao{color:var(--ink);font-weight:600}.vresp p{margin:0;white-space:pre-wrap;font-size:15px;max-height:30vh;overflow:auto}
 .vbar{display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 8px max(12px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line);background:var(--surface)}
 .vbar b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1 1 auto}
 #visor>.vbar{grid-row:1}#visorResp{grid-row:2}
@@ -226,7 +226,7 @@ button.cli:hover{border-color:var(--muted)}
 
 <div id="visor" role="dialog" aria-modal="true" aria-labelledby="visorTitulo" hidden>
   <div class="vbar"><b id="visorTitulo"></b><span class="vsalvo" id="visorSalvo" role="status"></span><button class="cta mini" id="visorLiberar" hidden>Liberar gravação no Drive</button><button class="cta ghost mini" id="visorEnviar" hidden>Enviar ao SEIA</button><a class="cta ghost mini" id="visorDrive" target="_blank" rel="noopener" hidden>Abrir no Drive</a><button class="cta mini" id="visorFechar">Fechar</button></div>
-  <div class="vresp" id="visorResp" hidden><div class="vresp-c"><b id="visorRespT">Resposta do SEIA</b><p id="visorRespTexto"></p></div><button class="chip" id="visorRespX">Fechar</button></div>
+  <div class="vresp" id="visorResp" hidden><div class="vresp-c"><b id="visorRespT">Resposta do SEIA</b><p id="visorRespTexto"></p><p class="vresp-acao" id="visorRespAcao" hidden></p></div><button class="cta mini" id="visorAplicar" hidden>Aplicar no painel</button><button class="chip" id="visorRespX">Fechar</button></div>
   <div id="visorCarga">Abrindo o painel…</div>
   <iframe id="visorFrame" title="Painel" sandbox="allow-scripts allow-downloads allow-modals allow-popups allow-popups-to-escape-sandbox allow-forms" referrerpolicy="no-referrer" hidden></iframe>
 </div>
@@ -370,7 +370,7 @@ function desenharExemplos(){$('#exemplos').innerHTML=EXEMPLOS.map((e,k)=>`<artic
 $('#exemplos').querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>abrirVisor(EXEMPLOS[Number(b.dataset.ex)].titulo,{src:EXEMPLOS[Number(b.dataset.ex)].arquivo}))}
 
 /* visor: o painel roda numa moldura isolada, sem acesso a esta página nem ao login */
-const SHIM='<script>(function(){try{window.localStorage.getItem("_")}catch(e){var m=window.__SALVO__||{};var av=function(k,v){try{parent.postMessage({seiaPainel:1,k:k,v:v},"*")}catch(_){}};var s={getItem:function(k){k=String(k);return Object.prototype.hasOwnProperty.call(m,k)?m[k]:null},setItem:function(k,v){k=String(k);m[k]=String(v);av(k,m[k])},removeItem:function(k){k=String(k);delete m[k];av(k,null)},clear:function(){for(var k in m)av(k,null);m={}},key:function(i){return Object.keys(m)[i]||null},get length(){return Object.keys(m).length}};try{Object.defineProperty(window,"localStorage",{value:s,configurable:true})}catch(_){}}})();<\/script>';
+const SHIM='<script>(function(){try{window.localStorage.getItem("_")}catch(e){var m=window.__SALVO__||{};var av=function(k,v){try{parent.postMessage({seiaPainel:1,k:k,v:v},"*")}catch(_){}};var s={getItem:function(k){k=String(k);return Object.prototype.hasOwnProperty.call(m,k)?m[k]:null},setItem:function(k,v){k=String(k);m[k]=String(v);av(k,m[k])},removeItem:function(k){k=String(k);delete m[k];av(k,null)},clear:function(){for(var k in m)av(k,null);m={}},key:function(i){return Object.keys(m)[i]||null},get length(){return Object.keys(m).length}};try{Object.defineProperty(window,"localStorage",{value:s,configurable:true})}catch(_){}}})();window.addEventListener("load",function(){var c=window.__SEIA_APLICAR__;if(!c||!c.okTodos)return;var r={seiaAplicado:1,ok:0,erro:""};try{if(typeof okAll!=="function"||typeof isOk!=="function"||typeof st0!=="function"||typeof save!=="function"||typeof S!=="object"||typeof D!=="object"){r.erro="este painel não aceita OK automático"}else{var n0=D.order.filter(function(id){return isOk(id)}).length;okAll();if(typeof okFn==="function")okFn();D.order.forEach(function(id){if(st0(id)===""&&!isOk(id))S.ok[id]=true});save();if(typeof paintCms==="function")paintCms();if(typeof summary==="function")summary();r.ok=D.order.filter(function(id){return isOk(id)}).length-n0}}catch(e){r.erro=String(e&&e.message||e)}try{parent.postMessage(r,"*")}catch(_){}});<\/script>';
 /* O que o painel guardaria no navegador (comentários, OK, edição por cadeado) fica guardado aqui, por arquivo, e volta quando o painel é reaberto neste navegador. Para chegar ao executor, use "Salvar no PC" dentro do painel. */
 let painelAberto=null,painelAtual=null,timerSalvar=null,enviadoEm=null;
 const estadoArq={};
@@ -383,14 +383,27 @@ for(const o of outros)for(const k in o){const v=o[k];if(typeof v!=='string')cont
  const vistos=new Set(a.cms.map(c=>`${c.id}|${c.t}`));for(const c of b.cms){if(c&&typeof c.t==='string'&&!vistos.has(`${c.id}|${c.t}`)){a.cms.push(c);vistos.add(`${c.id}|${c.t}`)}}
  a.ok=Object.assign({},b.ok||{},a.ok||{});base[k]=JSON.stringify(a)}
 return base}
-let timerResp=null,respVista={};
+let timerResp=null,respVista={},htmlAberto=null,aplicarPend=null;
 async function buscarResposta(p,silencioso){if(PREVIA||!tokenLer||!CONFIG.pastas.sistema)return null;
 try{const q=`'${CONFIG.pastas.sistema}' in parents and name contains 'RESPOSTA DO SEIA - ${p.id.replace(/'/g,'')}' and trashed=false`;
  const j=await(await api(`${D}?q=${encodeURIComponent(q)}&orderBy=createdTime desc&pageSize=1&fields=files(id,createdTime)&supportsAllDrives=true&includeItemsFromAllDrives=true`,tokenLer)).json();
  const f=(j.files||[])[0];if(!f)return null;const r=await(await api(`${D}/${encodeURIComponent(f.id)}?alt=media&supportsAllDrives=true`,tokenLer)).json();
  if(painelAtual!==p)return null;const em=new Date(r.em||f.createdTime);
  $('#visorRespT').textContent=`Resposta do SEIA · ${em.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})} às ${hhmm(em)}`;$('#visorRespTexto').textContent=String(r.texto||'');$('#visorResp').hidden=false;
- const nova=!respVista[p.id]||respVista[p.id]!==f.id;respVista[p.id]=f.id;return{nova,em}}catch(e){return null}}
+ mostrarAplicar(p,f.id,r.aplicar);const nova=!respVista[p.id]||respVista[p.id]!==f.id;respVista[p.id]=f.id;return{nova,em}}catch(e){return null}}
+function lerAplicar(a){if(!a||typeof a!=='object')return null;const rest=Array.isArray(a.restaurar)?a.restaurar.filter(x=>typeof x==='string'&&/^[\w-]{1,40}$/.test(x)).slice(0,300):[];const okTodos=a.okTodos===true;return rest.length||okTodos?{restaurar:rest,okTodos}:null}
+function jaAplicado(rid){try{return localStorage.getItem('seia:aplicado:'+rid)==='1'}catch(e){return false}}
+function mostrarAplicar(p,rid,bruto){const a=lerAplicar(bruto);aplicarPend=null;$('#visorAplicar').hidden=true;$('#visorRespAcao').hidden=true;if(!a||!podeGravar||!htmlAberto)return;
+ const partes=[];if(a.restaurar.length)partes.push(`voltar ao texto original ${a.restaurar.length===1?'1 parágrafo':a.restaurar.length+' parágrafos'} (${a.restaurar.join(', ')})`);if(a.okTodos)partes.push('dar OK em todos os parágrafos');
+ $('#visorRespAcao').textContent=(jaAplicado(rid)?'Já aplicado: ':'O SEIA preparou: ')+partes.join('; ')+'.';$('#visorRespAcao').hidden=false;if(jaAplicado(rid))return;aplicarPend={p,rid,a};$('#visorAplicar').hidden=false}
+$('#visorAplicar').onclick=()=>{const x=aplicarPend;if(!x||painelAtual!==x.p||!htmlAberto)return;aplicarPend=null;$('#visorAplicar').hidden=true;
+ const o=salvoDe(x.p.id);let voltaram=0;if(x.a.restaurar.length)for(const k of Object.keys(o)){if(!k.startsWith('lk_'))continue;let ed;try{ed=JSON.parse(o[k])||{}}catch(e){continue}for(const id of x.a.restaurar)if(id in ed){delete ed[id];voltaram++}o[k]=JSON.stringify(ed)}
+ try{localStorage.setItem(chaveP(x.p.id),JSON.stringify(o));localStorage.setItem('seia:aplicado:'+x.rid,'1')}catch(e){}
+ $('#visorRespAcao').textContent='Aplicando…';const f=$('#visorFrame');f.srcdoc=comShim(htmlAberto,x.p.id,o,x.a.okTodos?{okTodos:true}:null);
+ if(!x.a.okTodos)$('#visorRespAcao').textContent=`Aplicado: ${voltaram} parágrafo(s) de volta ao texto original.`;aplicadoVoltaram=voltaram;agendarSalvar()};
+let aplicadoVoltaram=0;
+window.addEventListener('message',e=>{const f=$('#visorFrame');if(!painelAberto||e.source!==f.contentWindow||!e.data||e.data.seiaAplicado!==1)return;
+ $('#visorRespAcao').textContent=e.data.erro?`Não deu para dar os OK aqui (${String(e.data.erro).slice(0,80)}). Dê o OK no próprio painel.`:`Aplicado: ${aplicadoVoltaram} parágrafo(s) de volta ao texto original; ${Number(e.data.ok)||0} OK novo(s).`;agendarSalvar()});
 function esperarResposta(p){clearInterval(timerResp);const ini=Date.now(),antes=respVista[p.id]||null;
 timerResp=setInterval(async()=>{if(painelAtual!==p||Date.now()-ini>6*60e3){clearInterval(timerResp);if(painelAtual===p&&respVista[p.id]===antes)marcarSalvo('A resposta ainda não chegou. Reabra o painel daqui a pouco.','erro');return}
  const r=await buscarResposta(p,true);if(r&&respVista[p.id]!==antes){clearInterval(timerResp);marcarSalvo(`Resposta do SEIA chegou às ${hhmm(r.em)}`,'ok')}},20000)}
@@ -434,9 +447,9 @@ const chaveP=id=>`painel:${id}`;
 function salvoDe(id){try{return JSON.parse(localStorage.getItem(chaveP(id))||'{}')||{}}catch(e){return{}}}
 window.addEventListener('message',e=>{const f=$('#visorFrame');if(!painelAberto||e.source!==f.contentWindow||!e.data||e.data.seiaPainel!==1||typeof e.data.k!=='string')return;
  const o=salvoDe(painelAberto),antes=o[e.data.k];if(e.data.v===null)delete o[e.data.k];else o[e.data.k]=String(e.data.v);if(antes===o[e.data.k])return;try{localStorage.setItem(chaveP(painelAberto),JSON.stringify(o))}catch(_){}agendarSalvar()});
-function comShim(html,id,salvo){const ini=`<script>window.__SALVO__=${JSON.stringify(salvo||(id?salvoDe(id):{})).replace(/</g,'\\u003c')};<\/script>`+SHIM;
+function comShim(html,id,salvo,aplicar){const ini=`<script>window.__SALVO__=${JSON.stringify(salvo||(id?salvoDe(id):{})).replace(/</g,'\\u003c')};${aplicar?`window.__SEIA_APLICAR__=${JSON.stringify(aplicar)};`:''}<\/script>`+SHIM;
 const m=/<head[^>]*>/i.exec(html);if(m)return html.slice(0,m.index+m[0].length)+ini+html.slice(m.index+m[0].length);const h=/<html[^>]*>/i.exec(html);if(h)return html.slice(0,h.index+h[0].length)+ini+html.slice(h.index+h[0].length);return ini+html}
-function abrirVisor(titulo,{src,html,drive,id,salvo,p}){painelAberto=html&&id?id:null;painelAtual=html&&p?p:null;$('#visorEnviar').hidden=!(painelAtual&&podeGravar);$('#visorLiberar').hidden=PREVIA||!(painelAtual&&podeGravar&&precisaLiberar);if(!painelAtual)marcarSalvo('');const f=$('#visorFrame');$('#visorTitulo').textContent=titulo;const d=$('#visorDrive');
+function abrirVisor(titulo,{src,html,drive,id,salvo,p}){htmlAberto=html||null;$('#visorAplicar').hidden=true;$('#visorRespAcao').hidden=true;painelAberto=html&&id?id:null;painelAtual=html&&p?p:null;$('#visorEnviar').hidden=!(painelAtual&&podeGravar);$('#visorLiberar').hidden=PREVIA||!(painelAtual&&podeGravar&&precisaLiberar);if(!painelAtual)marcarSalvo('');const f=$('#visorFrame');$('#visorTitulo').textContent=titulo;const d=$('#visorDrive');
 if(drive&&/^https:\/\//.test(drive)&&!PREVIA){d.href=drive;d.hidden=false}else d.hidden=true;
 $('#visor').hidden=false;document.body.style.overflow='hidden';
 if(src||html){$('#visorCarga').hidden=true;f.hidden=false;if(src){f.removeAttribute('srcdoc');f.src=src}else{f.removeAttribute('src');f.srcdoc=comShim(html,id,salvo)}}
