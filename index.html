@@ -264,14 +264,14 @@ $('#contagem').textContent=q||filtro!==-1?`${vis.length} de ${clientes.length} p
 $('#lista').innerHTML=vis.length?vis.map(c=>`<li>${link(c.link,`<span class="lt"><b>${esc(c.nome)}</b><span class="meta"><span class="tagc of${c.esc%3}">${esc(c.escritorio)}</span></span></span><span class="seta">›</span>`,`linha of${c.esc%3}`)}</li>`).join(''):'<li class="vazio">Nenhuma pasta com esse nome.</li>'}
 
 /* Painéis */
-const TIPOS={REVISAO:'Revisão de peça',PROVAS:'Provas',JURADOS:'Jurados',CASO:'Caso',AUDIENCIA:'Audiência',PLENARIO:'Plenário'};
+const TIPOS={REVISAO:'Revisão de peça',PROVAS:'Provas',JURADOS:'Jurados',CASO:'Caso',AUDIENCIA:'Audiência',PLENARIO:'Plenário',DISCUSSAO:'Discussão',DECISOES:'Decisões'};
 function lerNome(nome,pasta){const base=nome.replace(/\.html?$/i,'');const seg=base.split(/\s+-\s+/);
 const iP=seg.findIndex(s=>/PAINEL/i.test(s));const pS=iP>=0?seg[iP]:'';
 const tm=/PAINEL\s+(?:D[OAE]S?\s+)?([A-ZÀ-Úa-zà-ú]+)/i.exec(pS);const chave=tm?tm[1].toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g,''):'';
 const vm=/\bv(\d+)\b/i.exec(pS)||/\bv(\d+)\b/i.exec(base);const dm=/(\d{2})\.(\d{2})\.(\d{4})/.exec(base);
 const cli=(pasta||'').split(/\s+-\s+/)[0].trim().toUpperCase();
 const resto=seg.filter((s,i)=>i!==iP&&!/^\d{2}\.\d{2}\.\d{4}$/.test(s.trim())&&!/^v\d+$/i.test(s.trim())&&s.trim().toUpperCase()!==cli);
-return{tipo:TIPOS[chave]||(chave?frase(chave):'Painel'),titulo:resto.length?resto.map(s=>/^C-\d+$/i.test(s.trim())?s.trim().toUpperCase():frase(s.trim())).join(' · '):'Painel',versao:vm?Number(vm[1]):0,data:dm?`${dm[1]}/${dm[2]}`:''}}
+return{tipo:TIPOS[chave]||(chave?frase(chave):'Painel'),titulo:resto.length?resto.map(s=>/^C-\d+$/i.test(s.trim())?s.trim().toUpperCase():frase(s.trim())).join(' · '):'Painel',versao:vm?Number(vm[1]):0,data:dm?`${dm[1]}/${dm[2]}`:'',dataIso:dm?dm[3]+dm[2]+dm[1]:''}}
 function desenharPaineis(erro){const el=$('#paineis');conta('#nPaineis',paineis.length);
 if(erro){el.innerHTML=`<p class="vazio erro">${esc(erro)}</p>`;$('#paineisConta').textContent='';return}
 $('#paineisConta').textContent=paineis.length?`${paineis.length} ${paineis.length===1?'painel':'painéis'}`:'';
@@ -282,15 +282,22 @@ function desenharExemplos(){$('#exemplos').innerHTML=EXEMPLOS.map((e,k)=>`<artic
 $('#exemplos').querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>abrirVisor(EXEMPLOS[Number(b.dataset.ex)].titulo,{src:EXEMPLOS[Number(b.dataset.ex)].arquivo}))}
 
 /* visor: o painel roda numa moldura isolada, sem acesso a esta página nem ao login */
-const SHIM='<script>(function(){try{window.localStorage.getItem("_")}catch(e){var m={};var s={getItem:function(k){return Object.prototype.hasOwnProperty.call(m,k)?m[k]:null},setItem:function(k,v){m[k]=String(v)},removeItem:function(k){delete m[k]},clear:function(){m={}},key:function(i){return Object.keys(m)[i]||null},get length(){return Object.keys(m).length}};try{Object.defineProperty(window,"localStorage",{value:s,configurable:true})}catch(_){}}})();<\/script>';
-function comShim(html){const m=/<head[^>]*>/i.exec(html);if(m)return html.slice(0,m.index+m[0].length)+SHIM+html.slice(m.index+m[0].length);const h=/<html[^>]*>/i.exec(html);if(h)return html.slice(0,h.index+h[0].length)+SHIM+html.slice(h.index+h[0].length);return SHIM+html}
-function abrirVisor(titulo,{src,html,drive}){const f=$('#visorFrame');$('#visorTitulo').textContent=titulo;const d=$('#visorDrive');
+const SHIM='<script>(function(){try{window.localStorage.getItem("_")}catch(e){var m=window.__SALVO__||{};var av=function(k,v){try{parent.postMessage({seiaPainel:1,k:k,v:v},"*")}catch(_){}};var s={getItem:function(k){return Object.prototype.hasOwnProperty.call(m,k)?m[k]:null},setItem:function(k,v){m[k]=String(v);av(k,m[k])},removeItem:function(k){delete m[k];av(k,null)},clear:function(){for(var k in m)av(k,null);m={}},key:function(i){return Object.keys(m)[i]||null},get length(){return Object.keys(m).length}};try{Object.defineProperty(window,"localStorage",{value:s,configurable:true})}catch(_){}}})();<\/script>';
+/* O que o painel guardaria no navegador (comentários, OK, edição por cadeado) fica guardado aqui, por arquivo, e volta quando o painel é reaberto neste navegador. Para chegar ao executor, use "Salvar no PC" dentro do painel. */
+let painelAberto=null;
+const chaveP=id=>`painel:${id}`;
+function salvoDe(id){try{return JSON.parse(localStorage.getItem(chaveP(id))||'{}')||{}}catch(e){return{}}}
+window.addEventListener('message',e=>{const f=$('#visorFrame');if(!painelAberto||e.source!==f.contentWindow||!e.data||e.data.seiaPainel!==1||typeof e.data.k!=='string')return;
+ const o=salvoDe(painelAberto);if(e.data.v===null)delete o[e.data.k];else o[e.data.k]=String(e.data.v);try{localStorage.setItem(chaveP(painelAberto),JSON.stringify(o))}catch(_){}});
+function comShim(html,id){const ini=`<script>window.__SALVO__=${JSON.stringify(id?salvoDe(id):{}).replace(/</g,'\\u003c')};<\/script>`+SHIM;
+const m=/<head[^>]*>/i.exec(html);if(m)return html.slice(0,m.index+m[0].length)+ini+html.slice(m.index+m[0].length);const h=/<html[^>]*>/i.exec(html);if(h)return html.slice(0,h.index+h[0].length)+ini+html.slice(h.index+h[0].length);return ini+html}
+function abrirVisor(titulo,{src,html,drive,id}){painelAberto=html&&id?id:null;const f=$('#visorFrame');$('#visorTitulo').textContent=titulo;const d=$('#visorDrive');
 if(drive&&/^https:\/\//.test(drive)&&!PREVIA){d.href=drive;d.hidden=false}else d.hidden=true;
 $('#visor').hidden=false;document.body.style.overflow='hidden';
-if(src||html){$('#visorCarga').hidden=true;f.hidden=false;if(src){f.removeAttribute('srcdoc');f.src=src}else{f.removeAttribute('src');f.srcdoc=comShim(html)}}
+if(src||html){$('#visorCarga').hidden=true;f.hidden=false;if(src){f.removeAttribute('srcdoc');f.src=src}else{f.removeAttribute('src');f.srcdoc=comShim(html,id)}}
 else{f.hidden=true;$('#visorCarga').hidden=false;$('#visorCarga').textContent='Abrindo o painel…'}
 $('#visorFechar').focus()}
-function fecharVisor(){const f=$('#visorFrame');$('#visor').hidden=true;document.body.style.overflow='';f.removeAttribute('srcdoc');f.src='about:blank';f.hidden=true}
+function fecharVisor(){painelAberto=null;const f=$('#visorFrame');$('#visor').hidden=true;document.body.style.overflow='';f.removeAttribute('srcdoc');f.src='about:blank';f.hidden=true}
 $('#visorFechar').onclick=fecharVisor;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#visor').hidden)fecharVisor()});
 
@@ -344,7 +351,7 @@ async function carregarPaineis(){const fs=await listaTudo("mimeType='text/html' 
 const lidos=[];for(const f of fs){const g=await grupoDoArquivo(f);if(!g)continue;const n=lerNome(f.name,g.cliente.name);lidos.push(Object.assign(n,{id:f.id,cliente:g.cliente.name,pastaId:g.cliente.id,esc:g.g.i,link:f.webViewLink,mod:f.modifiedTime||''}))}
 const porChave=new Map();for(const p of lidos){const k=`${p.pastaId}|${p.tipo}|${p.titulo}`;const a=porChave.get(k);if(!a){porChave.set(k,Object.assign(p,{anteriores:0}));continue}
 const novo=(p.versao-a.versao)||(p.mod>a.mod?1:-1);if(novo>0){porChave.set(k,Object.assign(p,{anteriores:a.anteriores+1}))}else a.anteriores++}
-paineis=[...porChave.values()].sort((a,b)=>b.mod.localeCompare(a.mod));desenharPaineis()}
+paineis=[...porChave.values()].sort((a,b)=>(b.dataIso||'').localeCompare(a.dataIso||'')||b.mod.localeCompare(a.mod));desenharPaineis()}
 async function carregar(){const eu=await J('https://www.googleapis.com/oauth2/v3/userinfo');
 abrirApp(eu.name||eu.email);
 const ids=modo==='completo'?CONFIG.pastas.clientes:CONFIG.pastas.apresentacao;
@@ -364,7 +371,7 @@ if(CONFIG.pastas.guias)listaTudo(`'${CONFIG.pastas.guias}' in parents`).then(fs=
 let cliente=null,clienteLer=null,pendente=null;
 function gis(){return new Promise((ok,falha)=>{if(window.google?.accounts)return ok();const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=ok;s.onerror=()=>falha(new Error('O login do Google não carregou.'));document.head.appendChild(s)})}
 async function lerPainel(p){$('#visorCarga').textContent='Abrindo o painel…';
-try{const r=await api(`${D}/${encodeURIComponent(p.id)}?alt=media&supportsAllDrives=true`,tokenLer);const html=await r.text();if($('#visor').hidden)return;abrirVisor(`${p.tipo} · ${p.titulo}`,{html,drive:p.link})}
+try{const r=await api(`${D}/${encodeURIComponent(p.id)}?alt=media&supportsAllDrives=true`,tokenLer);const html=await r.text();if($('#visor').hidden)return;abrirVisor(`${p.tipo} · ${p.titulo}`,{html,drive:p.link,id:p.id})}
 catch(e){if(/erro 40[13]/.test(e.message))tokenLer=null;$('#visorCarga').textContent=`O painel não abriu (${e.message}). Use "Abrir no Drive".`}}
 function abrirPainelDrive(p){abrirVisor(`${p.tipo} · ${p.titulo}`,{drive:p.link});
 if(PREVIA){$('#visorCarga').textContent='Na prévia, os painéis dos casos não abrem. No site no ar, o painel abre aqui.';return}
